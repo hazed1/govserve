@@ -9,12 +9,12 @@ import { BusinessPermitModule } from './components/BusinessPermitModule';
 import { BusinessRegistrationWizard } from './components/BusinessRegistrationWizard';
 import { RequirementsSubmission } from './components/RequirementsSubmission';
 import { AIDocumentVerification } from './components/AIDocumentVerification';
-import { FeeAssessmentComputation } from './components/FeeAssessmentComputation';
+
 import { IntelligentApprovalDashboard } from './components/IntelligentApprovalDashboard';
-import { PermitGeneration } from './components/PermitGeneration';
+
 import { BuildingPermitFiling } from './components/BuildingPermitFiling';
 import { PlanAndBlueprintUpload } from './components/PlanAndBlueprintUpload';
-import { InspectionScheduling } from './components/InspectionScheduling';
+
 import { LoginPage } from './components/auth/LoginPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -32,9 +32,13 @@ import { RouteUnitInspectionModule } from './components/RouteUnitInspectionModul
 import { BarangayPermitIntegration } from './components/BarangayPermitIntegration';
 import { BarangayClearanceApplicationSystem } from './components/BarangayClearanceApplicationSystem';
 import { EPermitTrackerModule } from './components/EPermitTrackerModule';
-import { AIComplianceChecking } from './components/AIComplianceChecking';
+
 import { PublicLandingPage } from './components/PublicLandingPage';
 import { TrackVerifyPermitModule } from './components/TrackVerifyPermitModule';
+import { AIRiskFraudDetection } from './components/admin/ai-governance/AIRiskFraudDetection';
+import { AIAuditDecisionLogs } from './components/admin/ai-governance/AIAuditDecisionLogs';
+import { AIComplianceAnalytics } from './components/admin/ai-governance/AIComplianceAnalytics';
+import { AIRulesThresholdConfig } from './components/admin/ai-governance/AIRulesThresholdConfig';
 import { 
   fetchApplications, 
   fetchApplicationStats, 
@@ -71,7 +75,7 @@ const TAB_TO_PATH: Partial<Record<TabType, string>> = {
   'Community Clearance Verification': '/portal/barangay',
   'Barangay Permit Release': '/portal/barangay',
   'Integration Status Tracking': '/portal/barangay',
-  'Inspection Scheduling': '/portal/inspections',
+
   'Inspection & Local Validation': '/portal/inspections',
   'E-Permit Tracker': '/portal/tracker',
   'Public Reference Code Tracker': '/portal/tracker',
@@ -86,12 +90,16 @@ const TAB_TO_PATH: Partial<Record<TabType, string>> = {
   'Report Fraudulent Permit': '/portal/tracker',
   'My Applications': '/portal/my-applications',
   'Application Status Tracking': '/portal/tracker',
+  'AI Smart Risk & Fraud Detection': '/admin/ai/risk-fraud',
+  'AI Audit Trail & Decision Logs': '/admin/ai/audit-logs',
+  'AI Compliance & Performance Analytics': '/admin/ai/analytics',
+  'Customizable AI Rules & Thresholds': '/admin/ai/rules',
   'Intelligent Approval Recommendation': '/admin/approvals',
   'AI Document Verification': '/admin/verifications',
-  'AI Compliance Checking': '/admin/compliance',
-  'Fee Assessment & Computation': '/admin/fees',
+
+
   'Requirements Submission': '/admin/requirements',
-  'Permit Generation': '/admin/permits',
+
   'Route & Unit Inspection Audit': '/admin/inspections',
   'Permit Approval & Release': '/admin/approvals',
 };
@@ -110,15 +118,15 @@ function GovServePortal() {
   );
 
   // Navigate to tab and keep URL in sync
-  const handleNavigateToTab = (tab: TabType) => {
-    setActiveTab(tab);
+  const handleNavigateToTab = (tab: TabType | string) => {
+    setActiveTab(tab as TabType);
     if (user?.role === 'admin') {
-      const route = tab === 'Home' || tab === 'Dashboard' ? '/admin' : (TAB_TO_PATH[tab] || '/admin');
+      const route = tab === 'Home' || tab === 'Dashboard' ? '/admin' : (TAB_TO_PATH[tab as TabType] || '/admin');
       if (location.pathname !== route) {
         navigate(route);
       }
     } else {
-      const route = TAB_TO_PATH[tab] || '/portal';
+      const route = TAB_TO_PATH[tab as TabType] || '/portal';
       if (location.pathname !== route) {
         navigate(route);
       }
@@ -170,16 +178,24 @@ function GovServePortal() {
       setActiveTab('My Applications');
     } else if (path === '/admin') {
       setActiveTab('Home');
+    } else if (path.startsWith('/admin/ai/risk-fraud')) {
+      setActiveTab('AI Smart Risk & Fraud Detection');
+    } else if (path.startsWith('/admin/ai/audit-logs')) {
+      setActiveTab('AI Audit Trail & Decision Logs');
+    } else if (path.startsWith('/admin/ai/analytics')) {
+      setActiveTab('AI Compliance & Performance Analytics');
+    } else if (path.startsWith('/admin/ai/rules')) {
+      setActiveTab('Customizable AI Rules & Thresholds');
     } else if (path.startsWith('/admin/approvals')) {
       setActiveTab('Intelligent Approval Recommendation');
     } else if (path.startsWith('/admin/verifications')) {
       setActiveTab('AI Document Verification');
     } else if (path.startsWith('/admin/compliance')) {
-      setActiveTab('AI Compliance Checking');
+      setActiveTab('Home');
     } else if (path.startsWith('/admin/inspections')) {
-      setActiveTab('Inspection Scheduling');
+      setActiveTab('Home');
     } else if (path.startsWith('/admin/fees')) {
-      setActiveTab('Fee Assessment & Computation');
+      setActiveTab('Home');
     }
   }, [location.pathname, isAuthenticated, user?.role, navigate]);
 
@@ -210,7 +226,7 @@ function GovServePortal() {
     'AI Document Verification': 'Requirements Submission',
     'Intelligent Approval Recommendation': 'My Applications',
     'Permit Approval & Release': 'E-Permit Tracker',
-    'AI Compliance Checking': 'Business Registration (New / Renewal)',
+
     'Building Permit Reviews': 'Building Permit Filing',
     'Automated Document Verification (OCR)': 'Building Permit Filing',
     'Route & Unit Inspection Audit': 'Franchise & Transport Permits',
@@ -325,7 +341,7 @@ function GovServePortal() {
       type: 'warning',
       read: false,
       applicationId: 'BC-2025-00125',
-      targetTab: 'Inspection Scheduling'
+      targetTab: 'Home'
     },
     {
       id: 'notif-3',
@@ -335,7 +351,7 @@ function GovServePortal() {
       type: 'success',
       read: true,
       applicationId: 'BR-2025-00033',
-      targetTab: 'Permit Generation'
+      targetTab: 'Home'
     }
   ];
 
@@ -615,7 +631,7 @@ function GovServePortal() {
       type: 'success',
       read: false,
       applicationId: id,
-      targetTab: 'Permit Generation'
+      targetTab: 'Home'
     };
     setNotifications(prev => [newNotif, ...prev]);
 
@@ -759,6 +775,18 @@ function GovServePortal() {
 
   const renderContent = () => {
     switch (activeTab) {
+      case 'AI Smart Risk & Fraud Detection':
+        return <AIRiskFraudDetection applications={applications} onNavigateToTab={(tab) => setActiveTab(tab as TabType)} />;
+
+      case 'AI Audit Trail & Decision Logs':
+        return <AIAuditDecisionLogs applications={applications} />;
+
+      case 'AI Compliance & Performance Analytics':
+        return <AIComplianceAnalytics />;
+
+      case 'Customizable AI Rules & Thresholds':
+        return <AIRulesThresholdConfig />;
+
       case 'Requirements Submission':
         return (
           <RequirementsSubmission 
@@ -768,14 +796,7 @@ function GovServePortal() {
         );
 
       case 'AI Document Verification':
-        return <AIDocumentVerification />;
-
-      case 'Fee Assessment & Computation':
-        return (
-          <FeeAssessmentComputation 
-            onNavigateToTab={(tab) => setActiveTab(tab as TabType)}
-          />
-        );
+        return <AIDocumentVerification applications={applications} />;
 
       case 'Intelligent Approval Recommendation':
         return (
@@ -783,13 +804,6 @@ function GovServePortal() {
             applications={applications}
             onApproveApplication={handleApproveApplication}
             onAddNewApplication={handleAddNewApplication}
-            onNavigateToTab={(tab) => setActiveTab(tab as TabType)}
-          />
-        );
-
-      case 'Permit Generation':
-        return (
-          <PermitGeneration 
             onNavigateToTab={(tab) => setActiveTab(tab as TabType)}
           />
         );
@@ -863,19 +877,6 @@ function GovServePortal() {
           />
         );
 
-      case 'Inspection Scheduling':
-      case 'Inspector Scheduling & Dispatch':
-      case 'On-Site Inspection & Scheduling':
-      case 'On-Site Inspection & Scheduling Hub':
-        return (
-          <InspectionScheduling
-            currentTab={activeTab}
-            onNavigateToTab={(tab) => setActiveTab(tab as TabType)}
-            onAddNewApplication={handleAddNewApplication}
-            onNavigateToDashboard={handleNavigateToDashboard}
-          />
-        );
-
       case 'Building & Construction Permits':
       case 'Building Permit Filing':
       case 'Building Permit Reviews':
@@ -893,8 +894,8 @@ function GovServePortal() {
           />
         );
 
-      case 'AI Compliance Checking':
-        return <AIComplianceChecking onNavigateToTab={(tab) => setActiveTab(tab as TabType)} />;
+
+
 
       case 'Route & Unit Inspection':
       case 'Route & Unit Inspection Audit':
@@ -1145,24 +1146,6 @@ function GovServePortal() {
     );
   }
 
-  // Dedicated Standalone Inspection Scheduling View for Citizen (No Sidebar)
-  if (user?.role === 'user' && (
-    activeTab === 'Inspection Scheduling' ||
-    activeTab === 'Inspection & Local Validation'
-  )) {
-    return (
-      <div className="min-h-screen bg-white dark:bg-[#0B1220] text-slate-800 dark:text-slate-100 font-sans antialiased flex flex-col transition-colors duration-200">
-        <InspectionScheduling 
-          onNavigateToTab={handleNavigateToTab}
-          onAddNewApplication={handleAddNewApplication}
-          onNavigateToDashboard={handleNavigateToDashboard}
-        />
-        {/* Global Floating AI Permit Assistant Widget */}
-        <AIChatWidget onNavigateToTab={handleNavigateToTab} />
-      </div>
-    );
-  }
-
   // Dedicated Standalone E-Permit Tracker & QR Verification View for Citizen (No Sidebar)
   if (user?.role === 'user' && (
     activeTab === 'E-Permit Tracker' ||
@@ -1211,8 +1194,10 @@ function GovServePortal() {
     );
   }
 
+  const isAdmin = user?.role === 'admin';
+
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden transition-colors duration-200">
+    <div className={`flex h-screen ${isAdmin ? 'bg-[#0B132B] dark:bg-[#080D1A]' : 'bg-slate-50 dark:bg-slate-950'} text-slate-800 dark:text-slate-100 font-sans antialiased overflow-hidden transition-colors duration-200`}>
       <Sidebar
         activeTab={activeTab}
         setActiveTab={handleNavigateToTab}
@@ -1234,7 +1219,9 @@ function GovServePortal() {
           onDeleteApplication={handleDeleteApplication}
           onDeleteAllApplications={handleDeleteAllApplications}
         />
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6 bg-slate-50 dark:bg-slate-950 transition-all duration-300">
+        <main 
+          className={`flex-1 overflow-y-auto ${isAdmin ? 'p-3 sm:p-5 bg-[#0B132B] dark:bg-[#080D1A]' : 'p-4 lg:p-6 bg-slate-50 dark:bg-slate-950'} scroll-gpu`}
+        >
           {renderContent()}
         </main>
 

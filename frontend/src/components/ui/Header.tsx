@@ -52,6 +52,26 @@ interface HeaderProps {
   onSelectNotification?: (notif: NotificationItem) => void;
 }
 
+// Performance-Optimized Isolated Clock (Does NOT re-render parent Header)
+const LiveDigitalClock: React.FC = React.memo(() => {
+  const [now, setNow] = useState<Date>(new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="text-right hidden sm:block pr-1 font-mono leading-tight select-none">
+      <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+        {now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}
+      </p>
+      <p className="text-[10px] text-slate-400 dark:text-slate-500">
+        {now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+      </p>
+    </div>
+  );
+});
+
 export const Header: React.FC<HeaderProps> = ({ 
   activeTab, 
   sidebarOpen, 
@@ -165,9 +185,6 @@ export const Header: React.FC<HeaderProps> = ({
     if (tab === 'Public Services Portal' || tab === 'Landing Page') {
       return language === 'tl' ? 'Portal ng Serbisyong Publiko at Lisensya' : 'Public Services & Licensing Portal';
     }
-    if (tab === 'AI Compliance Checking') {
-      return language === 'tl' ? 'Pagsusuri sa Pagsunod ng AI sa Regulasyon' : 'AI Zoning & Regulatory Compliance Check';
-    }
     return tab;
   };
 
@@ -224,7 +241,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-16 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30 shadow-xs transition-colors duration-200">
+      <header className="bg-white dark:bg-[#080D1A] border-b border-slate-200 dark:border-slate-800/60 h-16 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30 shadow-xs transition-colors duration-200">
         <div className="flex items-center space-x-2 sm:space-x-3">
           {/* Toggle Sidebar Button (Only visible when sidebar is collapsed) */}
           {!sidebarOpen && (
@@ -237,22 +254,6 @@ export const Header: React.FC<HeaderProps> = ({
               <Menu size={22} />
             </button>
           )}
-
-          {/* Clickable Home Button */}
-          <button
-            onClick={() => onNavigateToTab?.('Home')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'Home' || activeTab === 'Dashboard'
-                ? 'bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600'
-            }`}
-            title={t('return_home', 'Return to Home Dashboard')}
-          >
-            <Home size={16} />
-            <span>{t('home', 'Home')}</span>
-          </button>
-
-          <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">/</span>
 
           <div>
             <button 
@@ -268,6 +269,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="flex items-center space-x-2 sm:space-x-3">
+          {/* Live Digital Clock & Date (Pic 3 Style - Isolated Component) */}
+          <LiveDigitalClock />
+
           {/* Dark Mode / Light Mode Toggle Button */}
           <button
             onClick={toggleTheme}
@@ -384,29 +388,26 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* User Info Badge & Dropdown */}
+          {/* User Info Badge & Dropdown (Pic 3 Style) */}
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => {
                 setProfileDropdownOpen(!profileDropdownOpen);
                 setNotificationDropdownOpen(false);
               }}
-              className="flex items-center space-x-2.5 p-1.5 sm:px-3 sm:py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-700 cursor-pointer"
+              className="flex items-center space-x-2.5 p-1.5 sm:px-2.5 sm:py-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-700 cursor-pointer"
             >
-              <div className={`w-8 h-8 rounded-full ${user?.avatarBg || 'bg-blue-600'} flex items-center justify-center text-white font-bold text-xs shadow-xs`}>
-                {user ? user.name.split(' ').map(n => n[0]).slice(0, 2).join('') : <User size={18} />}
-              </div>
-              <div className="text-left hidden sm:block">
-                <p className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight truncate max-w-[130px]">
-                  {user?.name || 'Citizen'}
+              <div className="text-right hidden sm:block">
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight truncate max-w-[140px]">
+                  {user?.role === 'admin' ? 'System Admin' : (user?.name || 'Citizen User')}
                 </p>
-                <div className="flex items-center space-x-1">
-                  <span className={`text-[10px] font-semibold px-1.5 py-0.2 rounded border ${getRoleBadgeStyle(user?.role)}`}>
-                    {user?.role === 'admin' ? 'Admin' : 'User'}
-                  </span>
-                </div>
+                <p className="text-[10px] text-slate-400 dark:text-slate-500 leading-tight">
+                  {user?.role === 'admin' ? 'Administrator' : 'Verified Citizen'}
+                </p>
               </div>
-              <ChevronDown size={14} className="text-slate-400 dark:text-slate-500 hidden sm:block" />
+              <div className={`w-8 h-8 rounded-full ${user?.avatarBg || 'bg-blue-600'} flex items-center justify-center text-white font-bold text-xs shadow-xs border border-slate-200 dark:border-slate-700`}>
+                {user ? user.name.split(' ').map(n => n[0]).slice(0, 2).join('') : <User size={16} />}
+              </div>
             </button>
 
             {/* Profile Dropdown Menu */}

@@ -459,7 +459,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
               <span>Proceed to Payment</span>
             </button>
             <button
-              onClick={() => onNavigateToTab('Permit Generation')}
+              onClick={() => onNavigateToTab('E-Permit Tracker')}
               className="px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-700 rounded-xl text-xs font-bold transition-colors flex items-center space-x-1.5 cursor-pointer"
             >
               <Download size={14} />

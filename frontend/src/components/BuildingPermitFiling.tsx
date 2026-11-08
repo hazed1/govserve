@@ -1887,14 +1887,17 @@ Digital Security Hash   : SHA256-BUILDING-PERMIT-${item.id}-AUTHENTICATED
                       <th className="px-4 py-3.5">Lead Architect & PRC No</th>
                       <th className="px-4 py-3.5">Location & Storeys</th>
                       <th className="px-4 py-3.5">Valuation</th>
-                      <th className="px-4 py-3.5">NBCP Score</th>
                       <th className="px-4 py-3.5">Status</th>
-                      <th className="px-5 py-3.5 text-right">Reviewer Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium text-slate-700 dark:text-slate-300">
                     {filteredAdminPermits.map((item) => (
-                      <tr key={item.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+                      <tr
+                        key={item.id}
+                        onClick={() => handleOpenReviewModal(item)}
+                        title="Click to view application details & actions"
+                        className="hover:bg-amber-50/40 dark:hover:bg-slate-800/70 transition-colors cursor-pointer group"
+                      >
                         
                         {/* Permit & Project */}
                         <td className="px-5 py-4">
@@ -1935,26 +1938,6 @@ Digital Security Hash   : SHA256-BUILDING-PERMIT-${item.id}-AUTHENTICATED
                           <p className="text-[10px] text-slate-400">Applied: {item.dateApplied}</p>
                         </td>
 
-                        {/* NBCP Score */}
-                        <td className="px-4 py-4">
-                          <div className="space-y-1 w-24">
-                            <div className="flex justify-between items-center text-[10px] font-bold">
-                              <span>P.D. 1096</span>
-                              <span className={item.nbcpScore >= 90 ? 'text-emerald-600' : item.nbcpScore >= 75 ? 'text-amber-600' : 'text-rose-600'}>
-                                {item.nbcpScore}%
-                              </span>
-                            </div>
-                            <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${
-                                  item.nbcpScore >= 90 ? 'bg-emerald-500' : item.nbcpScore >= 75 ? 'bg-amber-500' : 'bg-rose-500'
-                                }`}
-                                style={{ width: `${item.nbcpScore}%` }}
-                              />
-                            </div>
-                          </div>
-                        </td>
-
                         {/* Status */}
                         <td className="px-4 py-4">
                           <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap inline-flex items-center space-x-1 ${
@@ -1968,66 +1951,6 @@ Digital Security Hash   : SHA256-BUILDING-PERMIT-${item.id}-AUTHENTICATED
                           }`}>
                             <span>{item.status}</span>
                           </span>
-                        </td>
-
-                        {/* Reviewer Action Buttons */}
-                        <td className="px-5 py-4 text-right">
-                          <div className="flex items-center justify-end space-x-1.5">
-                            
-                            {/* Primary Review Button */}
-                            <button
-                              onClick={() => handleOpenReviewModal(item)}
-                              className="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/80 text-amber-700 dark:text-amber-300 rounded-lg font-bold text-[11px] transition-colors cursor-pointer border border-amber-200 dark:border-amber-800 flex items-center space-x-1"
-                              title="Audit Technical Plans & Checklist"
-                            >
-                              <FileCheck size={13} />
-                              <span>Review</span>
-                            </button>
-
-                            {/* Blueprint AI Inspection */}
-                            <button
-                              onClick={() => setActiveBlueprintItem(item)}
-                              className="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
-                              title="View Blueprints & CAD Scan"
-                            >
-                              <Layers size={13} />
-                            </button>
-
-                            {/* Quick Approve */}
-                            {item.status !== 'Approved & Released' && (
-                              <button
-                                onClick={() => handleQuickApprove(item.id)}
-                                className="p-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded-lg transition-colors cursor-pointer border border-emerald-200 dark:border-emerald-800"
-                                title="Approve & Sign"
-                              >
-                                <Check size={13} />
-                              </button>
-                            )}
-
-                            {/* Issue Notice of Deficiencies */}
-                            {item.status !== 'Approved & Released' && (
-                              <button
-                                onClick={() => {
-                                  setActiveDeficiencyItem(item);
-                                  setDeficiencyReason('Setback violation along Road Right-of-Way (RROW)');
-                                }}
-                                className="p-1.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 rounded-lg transition-colors cursor-pointer border border-rose-200 dark:border-rose-800"
-                                title="Notice of Deficiencies"
-                              >
-                                <AlertTriangle size={13} />
-                              </button>
-                            )}
-
-                            {/* Download Official Permit */}
-                            <button
-                              onClick={() => handleDownloadPermitCertificate(item)}
-                              className="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
-                              title="Download Permit Certificate"
-                            >
-                              <Download size={13} />
-                            </button>
-
-                          </div>
                         </td>
 
                       </tr>
@@ -2733,20 +2656,50 @@ Digital Security Hash   : SHA256-BUILDING-PERMIT-${item.id}-AUTHENTICATED
               </div>
 
               <div className="p-6 overflow-y-auto space-y-4 flex-1 text-xs">
-                <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700">
                   <div>
-                    <p className="text-xs text-slate-500 font-medium">Evaluated Technical Score</p>
-                    <p className="text-2xl font-black text-slate-900 dark:text-white">
-                      {calculateReviewScore()}%
-                    </p>
+                    <p className="text-[10px] uppercase font-bold text-slate-400">Owner / Developer</p>
+                    <p className="font-bold text-slate-900 dark:text-white mt-0.5">{activeReviewItem.ownerApplicantName}</p>
+                    <p className="text-[11px] text-slate-500">{activeReviewItem.contactNumber || '+63 917 888 1234'}</p>
                   </div>
-                  <div className={`px-3 py-1.5 rounded-xl font-bold text-xs ${
-                    calculateReviewScore() >= 80
-                      ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                      : 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-                  }`}>
-                    {calculateReviewScore() >= 80 ? '✓ PASSED NBCP STANDARDS' : '⚠ TECHNICAL DEFECTS FOUND'}
+                  <div>
+                    <p className="text-[10px] uppercase font-bold text-slate-400">Lead Architect / Engineer</p>
+                    <p className="font-bold text-slate-900 dark:text-white mt-0.5">{activeReviewItem.architectEngineer}</p>
+                    <p className="text-[11px] font-mono text-blue-600 dark:text-blue-400">{activeReviewItem.prcLicenseNo}</p>
                   </div>
+                  <div>
+                    <p className="text-[10px] uppercase font-bold text-slate-400">Location & Storeys</p>
+                    <p className="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">{activeReviewItem.locationAddress}</p>
+                    <p className="text-[11px] text-slate-500">{activeReviewItem.noOfStoreys} • {activeReviewItem.totalFloorArea}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] uppercase font-bold text-slate-400">Valuation & Status</p>
+                    <p className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{activeReviewItem.estimatedCost}</p>
+                    <p className="text-[11px] text-amber-600 dark:text-amber-400 font-bold">{activeReviewItem.status}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const item = activeReviewItem;
+                      setActiveReviewItem(null);
+                      setActiveBlueprintItem(item);
+                    }}
+                    className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs flex items-center space-x-1.5 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  >
+                    <Layers size={14} />
+                    <span>View Blueprints & CAD Scan</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadPermitCertificate(activeReviewItem)}
+                    className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs flex items-center space-x-1.5 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  >
+                    <Download size={14} />
+                    <span>Download Permit Certificate</span>
+                  </button>
                 </div>
 
                 <div className="space-y-2">
@@ -2770,7 +2723,6 @@ Digital Security Hash   : SHA256-BUILDING-PERMIT-${item.id}-AUTHENTICATED
                           </div>
                           <span className="font-semibold text-slate-800 dark:text-slate-200">{item.label}</span>
                         </div>
-                        <span className="text-[11px] font-bold text-slate-500">+{item.weight}%</span>
                       </div>
                     );
                   })}

@@ -111,27 +111,11 @@ export const Sidebar: React.FC<AppSidebarProps> = ({ activeTab = 'Home', onNavig
             </p>
             <div className="space-y-1">
               <button
-                onClick={() => onNavigate?.('Inspection Scheduling')}
-                className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white transition-colors"
-              >
-                <Calendar size={16} className="text-sky-400" />
-                <span>Schedule Inspection</span>
-              </button>
-
-              <button
                 onClick={() => onNavigate?.('Requirements Submission')}
                 className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white transition-colors"
               >
                 <Upload size={16} className="text-indigo-400" />
                 <span>Upload Documents</span>
-              </button>
-
-              <button
-                onClick={() => onNavigate?.('Fee Assessment & Computation')}
-                className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-slate-800/60 hover:text-white transition-colors"
-              >
-                <CreditCard size={16} className="text-rose-400" />
-                <span>Fees & Payments</span>
               </button>
 
               <button

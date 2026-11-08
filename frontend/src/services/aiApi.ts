@@ -178,7 +178,6 @@ export async function sendAIChatMessage(req: AIChatRequest): Promise<AIChatRespo
         : `Hello! I am your official **GovCheck AI Assistant**. You may review business permit requirements or compute official fees using the direct links below.\n\nFor administrative assistance or specific inquiries, feel free to reach our team at **support@govcheck.gov.ph**.`,
       actionTabs: [
         { label: req.language === 'tl' ? 'Requirements Checklist' : 'Requirements Checklist', tab: 'Requirements Submission' },
-        { label: req.language === 'tl' ? 'Kalkulahin ang Fees' : 'Compute Permit Fees', tab: 'Fee Assessment & Computation' },
         { label: req.language === 'tl' ? 'I-track ang Permit' : 'Track Application', tab: 'Application Status Tracking' }
       ]
     };

@@ -42,9 +42,9 @@ html:not(.dark) .bg-white {
   color-scheme: dark;
 }
 
-/* Background surfaces in dark mode - Midnight Slate (#0B1220) Theme */
+/* Background surfaces in dark mode - Midnight Navy Theme */
 .dark body {
-  background-color: #0B1220;
+  background-color: #080D1A;
   color: #f8fafc;
 }
 
@@ -52,11 +52,9 @@ html:not(.dark) .bg-white {
   background-color: transparent !important;
 }
 
-
-
 /* Cards, Modals, Panels & Dropdowns */
 .dark .bg-white:not(.login-override-light):not(.glass-card) {
-  background-color: #112d4e !important;
+  background-color: #111C2E !important;
   color: #f8fafc;
 }
 
@@ -64,6 +62,15 @@ html:not(.dark) .bg-white {
 .dark .dark\:bg-slate-850,
 .dark [class*="dark:bg-slate-850"] {
   background-color: rgba(15, 23, 42, 0.75) !important;
+}
+
+/* Performance GPU Scrolling Acceleration */
+.scroll-gpu {
+  -webkit-overflow-scrolling: touch;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: scroll-position;
+  contain: paint layout;
 }
 
 /* Custom Deep Midnight Obsidian (#050A14) Theme Utility */
@@ -88,18 +95,15 @@ html:not(.dark) .glass-card {
 
 .dark .glass-card {
   background-image: none !important;
-  background-color: rgba(255, 255, 255, 0.045) !important;
-  backdrop-filter: blur(24px) !important;
-  -webkit-backdrop-filter: blur(24px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.15) !important;
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.3) !important;
 }
 
 .dark .glass-card:hover {
-  background-color: rgba(255, 255, 255, 0.075) !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.55), 0 0 25px 0 rgba(59, 130, 246, 0.15), inset 0 1px 1px 0 rgba(255, 255, 255, 0.25) !important;
-  transform: translateY(-3px);
+  background-color: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.4) !important;
 }
 
 .dark .glass-card .border-t {
@@ -251,7 +255,11 @@ html:not(.dark) .glass-card {
 }
 
 /* Status Badges & Pills */
-.dark .bg-blue-50 {
+.dark .bg-blue-50,
+.dark .bg-blue-50\/50,
+.dark .bg-blue-50\/60,
+.dark .bg-blue-50\/70,
+.dark .bg-blue-50\/80 {
   background-color: rgba(30, 58, 138, 0.35) !important;
   color: #93c5fd !important;
   border-color: rgba(59, 130, 246, 0.3) !important;

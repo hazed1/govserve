@@ -1,36 +1,36 @@
 import React, { useState, useRef } from 'react';
-import { 
-  FileText, 
-  ArrowLeft, 
-  Info, 
-  CheckCircle2, 
-  Eye, 
-  Download, 
-  Trash2, 
-  Lock, 
-  Lightbulb, 
-  Maximize2, 
-  Minus, 
-  Plus, 
-  ChevronLeft, 
-  ChevronRight, 
-  RotateCw, 
-  Ruler, 
-  Layers, 
-  Printer, 
-  ShieldCheck, 
-  Award, 
-  Check, 
-  X, 
-  AlertTriangle, 
-  Filter, 
-  Search, 
-  FileCheck, 
-  Sparkles, 
-  Building2, 
-  User, 
-  Clock, 
-  UploadCloud, 
+import {
+  FileText,
+  ArrowLeft,
+  Info,
+  CheckCircle2,
+  Eye,
+  Download,
+  Trash2,
+  Lock,
+  Lightbulb,
+  Maximize2,
+  Minus,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  RotateCw,
+  Ruler,
+  Layers,
+  Printer,
+  ShieldCheck,
+  Award,
+  Check,
+  X,
+  AlertTriangle,
+  Filter,
+  Search,
+  FileCheck,
+  Sparkles,
+  Building2,
+  User,
+  Clock,
+  UploadCloud,
   RefreshCw,
   SlidersHorizontal,
   CloudUpload,
@@ -159,14 +159,14 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
   const [rotationAngle, setRotationAngle] = useState<number>(0);
   const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
   const [activeTabInspection, setActiveTabInspection] = useState<'blueprint' | 'compliance' | 'layers'>('blueprint');
-  
+
   // Layer Toggles
   const [layerWalls, setLayerWalls] = useState<boolean>(true);
   const [layerDimensions, setLayerDimensions] = useState<boolean>(true);
   const [layerFurniture, setLayerFurniture] = useState<boolean>(true);
   const [layerSeal, setLayerSeal] = useState<boolean>(true);
   const [layerAdminApprovalStamp, setLayerAdminApprovalStamp] = useState<boolean>(true);
-  
+
   // Interactive Measurement Mode
   const [isMeasuring, setIsMeasuring] = useState<boolean>(false);
   const [measurementResult, setMeasurementResult] = useState<string | null>(null);
@@ -190,7 +190,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
       const file = e.target.files[0];
       const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
       const ext = (file.name.split('.').pop()?.toUpperCase() || 'PDF') as 'PDF' | 'DWG' | 'DXF' | 'DWF';
-      
+
       const newDoc: DocumentItem = {
         id: `doc-${Date.now()}`,
         fileName: file.name,
@@ -307,12 +307,12 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12 relative">
       {/* Hidden File Input */}
-      <input 
-        type="file" 
-        ref={fileInputRef} 
-        onChange={handleFileChange} 
-        accept=".pdf,.dwg,.dxf,.dwf" 
-        className="hidden" 
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        accept=".pdf,.dwg,.dxf,.dwf"
+        className="hidden"
       />
 
       {/* Toast Feedback Notification */}
@@ -337,7 +337,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
         </div>
 
         <div className="flex items-center space-x-2 self-start md:self-center">
-          <button 
+          <button
             onClick={() => {
               if (onNavigateToDashboard) onNavigateToDashboard();
               else if (onNavigateToTab) onNavigateToTab('Dashboard');
@@ -351,141 +351,18 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
       </div>
 
       {/* Main 2-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
         {/* ========================================================================= */}
-        {/* LEFT COLUMN: Upload Plans, My Documents & Feedback                        */}
+        {/* LEFT COLUMN: Submitted Plans & Feedback                                   */}
         {/* ========================================================================= */}
-        <div className="lg:col-span-5 space-y-6">
-          
-          {/* Card 1: Upload Construction Plans */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center space-x-2">
-                <CloudUpload size={18} className="text-blue-600" />
-                <h2 className="text-sm font-bold text-slate-900">Upload Construction Plan</h2>
-              </div>
-              <span className="text-[10px] text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-                PDF / DWG
-              </span>
-            </div>
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
 
-            {/* Discipline Selector */}
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                Plan Discipline / Category <span className="text-rose-500">*</span>
-              </label>
-              <select
-                value={selectedDiscipline}
-                onChange={(e) => setSelectedDiscipline(e.target.value as any)}
-                className="w-full p-2.5 rounded-xl text-xs border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 font-medium"
-              >
-                <option value="Architectural">Architectural Plan (Floor Layouts & Elevations)</option>
-                <option value="Structural">Structural Plan & Framing Calculations</option>
-                <option value="Electrical">Electrical Layout & Distribution Panel</option>
-                <option value="Sanitary/Plumbing">Sanitary & Plumbing Layout</option>
-                <option value="Mechanical">Mechanical & HVAC Layout</option>
-              </select>
-            </div>
-
-            {/* Registered Architect / Engineer Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Signing Professional <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={professionalName}
-                  onChange={(e) => setProfessionalName(e.target.value)}
-                  placeholder="e.g. Arch. Maria Santos"
-                  className="w-full p-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  PRC License Number <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={prcLicenseNumber}
-                  onChange={(e) => setPrcLicenseNumber(e.target.value)}
-                  placeholder="e.g. PRC-0084721"
-                  className="w-full p-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                />
-              </div>
-            </div>
-
-            {/* Drag & Drop Zone */}
-            <div 
-              onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setIsDragOver(false);
-                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                  const input = fileInputRef.current;
-                  if (input) {
-                    input.files = e.dataTransfer.files;
-                    const event = new Event('change', { bubbles: true });
-                    input.dispatchEvent(event);
-                  }
-                }
-              }}
-              onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-6 text-center space-y-3 cursor-pointer transition-all ${
-                isDragOver 
-                  ? 'border-blue-500 bg-blue-50/50 scale-[1.01]' 
-                  : 'border-blue-300 bg-blue-50/20 hover:bg-blue-50/40'
-              }`}
-            >
-              <div className="w-12 h-12 bg-white border border-blue-100 shadow-2xs text-blue-600 rounded-2xl flex items-center justify-center mx-auto">
-                <CloudUpload size={24} />
-              </div>
-              <div>
-                <p className="font-bold text-slate-800 text-xs">Drag and drop your plan file here</p>
-                <p className="text-[11px] text-slate-400 my-0.5">or</p>
-              </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  fileInputRef.current?.click();
-                }}
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer"
-              >
-                Browse Files
-              </button>
-              <p className="text-[10px] text-slate-400 pt-1 leading-relaxed">
-                Accepted formats: PDF, DWG, DXF, DWF • Max size: 50MB per sheet
-              </p>
-            </div>
-
-            {/* File Requirements Checklist */}
-            <div className="space-y-2 pt-1 border-t border-slate-100">
-              <h3 className="font-bold text-slate-900 text-xs">Submission Requirements</h3>
-              <ul className="space-y-1.5 text-xs text-slate-600">
-                <li className="flex items-center space-x-2">
-                  <CheckCircle2 size={14} className="text-emerald-500 flex-shrink-0" />
-                  <span>Must be digitally signed & sealed by licensed professional (PRC)</span>
-                </li>
-                <li className="flex items-center space-x-2">
-                  <CheckCircle2 size={14} className="text-emerald-500 flex-shrink-0" />
-                  <span>Clear and readable dimension lines and room annotations</span>
-                </li>
-                <li className="flex items-center space-x-2">
-                  <CheckCircle2 size={14} className="text-emerald-500 flex-shrink-0" />
-                  <span>Complete ground floor, elevation, and cross-section details</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Card 2: My Uploaded Plans Table */}
+          {/* Card: Uploaded Plans Table */}
           <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900">
-                My Submitted Plans <span className="text-slate-500 font-normal">({filteredDocuments.length})</span>
+                Submitted Plans <span className="text-slate-500 font-normal">({filteredDocuments.length})</span>
               </h2>
               <span className="text-[11px] text-slate-500">
                 Click file to preview
@@ -499,11 +376,10 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                   key={discipline}
                   type="button"
                   onClick={() => setDisciplineFilter(discipline)}
-                  className={`px-2.5 py-1 rounded-lg font-semibold transition-all whitespace-nowrap text-[11px] cursor-pointer ${
-                    disciplineFilter === discipline
+                  className={`px-2.5 py-1 rounded-lg font-semibold transition-all whitespace-nowrap text-[11px] cursor-pointer ${disciplineFilter === discipline
                       ? 'bg-blue-600 text-white shadow-xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
+                    }`}
                 >
                   {discipline}
                 </button>
@@ -525,20 +401,18 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                     const isSelected = selectedDoc?.id === doc.id;
 
                     return (
-                      <tr 
-                        key={doc.id} 
+                      <tr
+                        key={doc.id}
                         onClick={() => handleSelectDocInTable(doc)}
-                        className={`cursor-pointer transition-all ${
-                          isSelected 
-                            ? 'bg-blue-50/80 border-l-4 border-blue-600' 
+                        className={`cursor-pointer transition-all ${isSelected
+                            ? 'bg-blue-50/80 border-l-4 border-blue-600'
                             : 'hover:bg-slate-50/70'
-                        }`}
+                          }`}
                       >
                         <td className="p-2.5 pl-3">
                           <div className="flex items-center space-x-2.5">
-                            <div className={`w-7 h-7 rounded flex items-center justify-center font-bold text-[9px] text-white flex-shrink-0 shadow-2xs ${
-                              doc.fileType === 'DWG' ? 'bg-indigo-900' : 'bg-rose-600'
-                            }`}>
+                            <div className={`w-7 h-7 rounded flex items-center justify-center font-bold text-[9px] text-white flex-shrink-0 shadow-2xs ${doc.fileType === 'DWG' ? 'bg-indigo-900' : 'bg-rose-600'
+                              }`}>
                               {doc.fileType}
                             </div>
                             <div>
@@ -548,15 +422,14 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                           </div>
                         </td>
                         <td className="p-2.5">
-                          <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${
-                            doc.status === 'Approved'
+                          <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${doc.status === 'Approved'
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : doc.status === 'Needs Revision'
-                              ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                              : doc.status === 'Under Review'
-                              ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                              : 'bg-amber-50 text-amber-700 border border-amber-200'
-                          }`}>
+                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                : doc.status === 'Under Review'
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            }`}>
                             {doc.status}
                           </span>
                         </td>
@@ -571,7 +444,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                               <Eye size={12} />
                               <span>View</span>
                             </button>
-                            
+
                             <button
                               type="button"
                               onClick={(e) => handleDownload(doc, e)}
@@ -600,15 +473,41 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
               </table>
             </div>
 
-            {/* Official Feedback Note for Citizen */}
-            <div className="p-3 bg-blue-50/60 border border-blue-200/80 rounded-xl space-y-1 text-xs">
-              <div className="flex items-center space-x-1.5 text-blue-900 font-bold text-[11px]">
-                <ShieldCheck size={14} className="text-blue-600" />
+            {/* Official Feedback Note */}
+            <div className="p-3.5 bg-blue-50 dark:bg-slate-900 border border-blue-200 dark:border-blue-500/30 rounded-xl space-y-1 text-xs">
+              <div className="flex items-center space-x-1.5 text-blue-700 dark:text-blue-400 font-bold text-[11px]">
+                <ShieldCheck size={14} className="text-blue-600 dark:text-blue-400" />
                 <span>Office of the Building Official (OBO) Feedback</span>
               </div>
-              <p className="text-[11px] text-slate-700 leading-snug">
+              <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
                 "{selectedDoc.notes || 'Your submitted blueprint is under evaluation by the designated municipal building inspector.'}"
               </p>
+            </div>
+          </div>
+
+          {/* PRC License Validation & Permitting Tips */}
+          <div className="space-y-4">
+            <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs rounded-2xl space-y-2">
+              <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 font-bold text-xs">
+                <Award size={16} className="text-blue-600 dark:text-blue-400" />
+                <span>PRC Professional Validation</span>
+              </div>
+              <p className="text-xs font-bold text-slate-800 dark:text-slate-100">{selectedDoc.author || 'Arch. Maria Elena Santos, UAP'}</p>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">License: {selectedDoc.prcLicense || 'PRC-0084721'}</p>
+              <span className="inline-block px-2 py-0.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded font-bold text-[10px]">
+                ✓ Valid & Verified in PRC Database
+              </span>
+            </div>
+
+            <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs rounded-2xl space-y-2">
+              <div className="flex items-center space-x-2 text-slate-900 dark:text-slate-100 font-bold text-xs">
+                <Lightbulb size={16} className="text-amber-500 dark:text-amber-400" />
+                <span>Permit Applicant Reminders</span>
+              </div>
+              <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-400 list-disc pl-4 leading-relaxed">
+                <li>Ensure all dimensions, setback lines, and labels are readable.</li>
+                <li>Once all 4 disciplines pass OBO review, your permit fee will unlock.</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -616,11 +515,11 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
         {/* ========================================================================= */}
         {/* RIGHT COLUMN: Document Preview & Interactive Blueprint Viewer            */}
         {/* ========================================================================= */}
-        <div className="lg:col-span-7 space-y-6" ref={previewCanvasRef}>
-          
+        <div className="lg:col-span-7 flex flex-col" ref={previewCanvasRef}>
+
           {/* Card 1: Document Preview Canvas */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-            
+          <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4 flex-1 flex flex-col justify-between">
+
             {/* Header with Title & Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
               <div className="flex items-center space-x-2">
@@ -635,7 +534,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
               <div className="flex items-center space-x-2 flex-wrap gap-1">
                 {/* Page Selector */}
                 <div className="flex items-center space-x-1.5 text-xs text-slate-600 bg-slate-100/80 px-2 py-1 rounded-lg">
-                  <button 
+                  <button
                     type="button"
                     onClick={handlePrevPage}
                     disabled={currentPage <= 1}
@@ -647,7 +546,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                   <span className="font-semibold text-slate-800 text-[11px]">
                     Page {currentPage} of {selectedDoc?.totalPages || 8}
                   </span>
-                  <button 
+                  <button
                     type="button"
                     onClick={handleNextPage}
                     disabled={currentPage >= (selectedDoc?.totalPages || 8)}
@@ -660,7 +559,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
 
                 {/* Zoom Controls */}
                 <div className="flex items-center space-x-1 text-xs text-slate-600 bg-slate-100/80 px-2 py-1 rounded-lg">
-                  <button 
+                  <button
                     type="button"
                     onClick={handleZoomOut}
                     className="p-0.5 hover:text-slate-900 cursor-pointer"
@@ -671,7 +570,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                   <span className="font-semibold text-slate-800 text-[11px] w-9 text-center font-mono">
                     {zoomLevel}%
                   </span>
-                  <button 
+                  <button
                     type="button"
                     onClick={handleZoomIn}
                     className="p-0.5 hover:text-slate-900 cursor-pointer"
@@ -685,11 +584,10 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                 <button
                   type="button"
                   onClick={handleSimulateMeasure}
-                  className={`p-1.5 rounded-lg transition-colors border text-xs font-semibold flex items-center space-x-1 cursor-pointer ${
-                    isMeasuring
+                  className={`p-1.5 rounded-lg transition-colors border text-xs font-semibold flex items-center space-x-1 cursor-pointer ${isMeasuring
                       ? 'bg-indigo-600 text-white border-indigo-700'
                       : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-                  }`}
+                    }`}
                   title="Calibrated Measurement Tool"
                 >
                   <Ruler size={13} />
@@ -725,8 +623,8 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                   <Ruler size={15} className="text-indigo-600" />
                   <span>{measurementResult}</span>
                 </div>
-                <button 
-                  onClick={() => setMeasurementResult(null)} 
+                <button
+                  onClick={() => setMeasurementResult(null)}
                   className="text-indigo-500 hover:text-indigo-800 text-[11px] cursor-pointer font-bold"
                 >
                   Clear
@@ -735,7 +633,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
             )}
 
             {/* Architectural Blueprint SVG Canvas */}
-            <div 
+            <div
               onClick={() => {
                 setIsInspectorOpen(true);
                 showToast(`Inspecting blueprint: ${selectedDoc.fileName}`);
@@ -750,12 +648,12 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
               </div>
 
               {/* Layer Floating Controller in Corner */}
-              <div 
-                onClick={(e) => e.stopPropagation()} 
-                className="absolute bottom-3 left-3 z-10 bg-white/90 backdrop-blur-xs border border-slate-200 rounded-xl p-2 shadow-sm text-[10px] space-y-1"
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="absolute bottom-3 left-3 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border border-slate-200 dark:border-slate-700 rounded-xl p-2 shadow-sm text-[10px] space-y-1 text-slate-700 dark:text-slate-200"
               >
-                <p className="font-bold text-slate-700 flex items-center space-x-1">
-                  <Layers size={11} className="text-blue-600" />
+                <p className="font-bold text-slate-700 dark:text-slate-200 flex items-center space-x-1">
+                  <Layers size={11} className="text-blue-600 dark:text-blue-400" />
                   <span>Layer Controls</span>
                 </p>
                 <div className="flex items-center space-x-2">
@@ -769,24 +667,24 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                   </label>
                   <label className="flex items-center space-x-1 cursor-pointer">
                     <input type="checkbox" checked={layerAdminApprovalStamp} onChange={(e) => setLayerAdminApprovalStamp(e.target.checked)} className="w-3 h-3 text-blue-600 rounded" />
-                    <span className="text-emerald-700 font-bold">LGU Stamp</span>
+                    <span className="text-emerald-700 dark:text-emerald-400 font-bold">LGU Stamp</span>
                   </label>
                 </div>
               </div>
 
-              <div 
+              <div
                 className="w-full transition-all duration-300 flex items-center justify-center"
-                style={{ 
+                style={{
                   transform: `scale(${zoomLevel / 100}) rotate(${rotationAngle}deg)`,
                   transformOrigin: 'center center'
                 }}
               >
                 {/* Clean Architectural Floor Plan Drawing */}
-                <svg 
-                  className="w-full max-w-[620px] text-slate-900 select-none" 
-                  viewBox="0 0 600 420" 
-                  fill="none" 
-                  stroke="currentColor" 
+                <svg
+                  className="w-full max-w-[620px] text-slate-900 select-none"
+                  viewBox="0 0 600 420"
+                  fill="none"
+                  stroke="currentColor"
                   strokeWidth="1.5"
                 >
                   {/* Outer Dimension Lines */}
@@ -890,14 +788,14 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
             </div>
 
             {/* Bottom Status Card inside Preview Box */}
-            <div className="flex flex-wrap items-center justify-between p-3.5 bg-slate-50/80 border border-slate-200/80 rounded-xl gap-3">
+            <div className="flex flex-wrap items-center justify-between p-3.5 bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 rounded-xl gap-3">
               <div className="flex items-center space-x-3">
                 <div className={`w-8 h-8 ${selectedDoc.fileType === 'DWG' ? 'bg-indigo-900' : 'bg-rose-600'} text-white rounded-lg flex items-center justify-center font-bold text-[10px] shadow-2xs`}>
                   {selectedDoc.fileType}
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 text-xs">{selectedDoc?.fileName}</h4>
-                  <p className="text-[10px] text-slate-500">
+                  <h4 className="font-bold text-slate-900 dark:text-white text-xs">{selectedDoc?.fileName}</h4>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400">
                     Discipline: {selectedDoc?.discipline} • Size: {selectedDoc?.size} • PRC: {selectedDoc?.prcLicense}
                   </p>
                 </div>
@@ -905,45 +803,18 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
 
               <div className="flex items-center space-x-2">
                 <div className="text-right">
-                  <span className={`px-2.5 py-0.5 rounded font-bold text-[10px] inline-block ${
-                    selectedDoc.status === 'Approved'
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                  <span className={`px-2.5 py-0.5 rounded font-bold text-[10px] inline-block ${selectedDoc.status === 'Approved'
+                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
                       : selectedDoc.status === 'Needs Revision'
-                      ? 'bg-rose-100 text-rose-800 border border-rose-300'
-                      : 'bg-amber-100 text-amber-800 border border-amber-300'
-                  }`}>
+                        ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
+                        : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
+                    }`}>
                     {selectedDoc.status === 'Approved' ? '✓ Plan Approved & Stamped' : selectedDoc.status}
                   </span>
                   <p className="text-[9px] text-slate-400 mt-0.5">Scanned & Validated</p>
                 </div>
                 <CheckCircle2 size={18} className="text-emerald-500" />
               </div>
-            </div>
-          </div>
-
-          {/* Card 2: PRC License Validation & Permitting Tips for Citizen */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 bg-blue-50/50 border border-blue-200/80 rounded-2xl space-y-2">
-              <div className="flex items-center space-x-2 text-blue-950 font-bold text-xs">
-                <Award size={16} className="text-blue-600" />
-                <span>PRC Professional Validation</span>
-              </div>
-              <p className="text-xs font-bold text-slate-800">{selectedDoc.author || 'Arch. Maria Elena Santos, UAP'}</p>
-              <p className="text-[11px] text-slate-600 font-mono">License: {selectedDoc.prcLicense || 'PRC-0084721'}</p>
-              <span className="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-[10px]">
-                ✓ Valid & Verified in PRC Database
-              </span>
-            </div>
-
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
-              <div className="flex items-center space-x-2 text-slate-900 font-bold text-xs">
-                <Lightbulb size={16} className="text-amber-500" />
-                <span>Permit Applicant Reminders</span>
-              </div>
-              <ul className="space-y-1 text-xs text-slate-600 list-disc pl-4 leading-relaxed">
-                <li>Ensure all dimensions, setback lines, and labels are readable.</li>
-                <li>Once all 4 disciplines pass OBO review, your permit fee will unlock.</li>
-              </ul>
             </div>
           </div>
         </div>
@@ -955,7 +826,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
       {isInspectorOpen && selectedDoc && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
           <div className="bg-white w-full max-w-6xl rounded-3xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col h-[92vh]">
-            
+
             {/* Modal Header */}
             <div className="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
               <div className="flex items-center space-x-3">
@@ -1009,7 +880,7 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
 
             {/* Inspector Body */}
             <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-slate-100">
-              
+
               {/* Left Main Blueprint Canvas Area */}
               <div className="flex-1 flex flex-col h-full overflow-hidden">
                 {/* Canvas Toolbar */}
@@ -1018,22 +889,20 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveTabInspection('blueprint')}
-                      className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
-                        activeTabInspection === 'blueprint'
+                      className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-colors cursor-pointer ${activeTabInspection === 'blueprint'
                           ? 'bg-blue-600 text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
+                        }`}
                     >
                       Blueprint View
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveTabInspection('compliance')}
-                      className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
-                        activeTabInspection === 'compliance'
+                      className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-colors cursor-pointer ${activeTabInspection === 'compliance'
                           ? 'bg-blue-600 text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
+                        }`}
                     >
                       Code Compliance Preview (PD 1096)
                     </button>
@@ -1044,11 +913,10 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                     <button
                       type="button"
                       onClick={handleSimulateMeasure}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 border transition-colors cursor-pointer ${
-                        isMeasuring
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 border transition-colors cursor-pointer ${isMeasuring
                           ? 'bg-indigo-600 text-white border-indigo-700 shadow-sm'
                           : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                      }`}
+                        }`}
                       title="Measure Distance on Canvas"
                     >
                       <Ruler size={14} />
@@ -1096,18 +964,18 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                   )}
 
                   {activeTabInspection === 'blueprint' ? (
-                    <div 
+                    <div
                       className="bg-white p-8 rounded-2xl shadow-xl border border-slate-300/80 transition-all duration-300 select-none max-w-3xl w-full"
-                      style={{ 
+                      style={{
                         transform: `scale(${zoomLevel / 100}) rotate(${rotationAngle}deg)`,
                         transformOrigin: 'center center'
                       }}
                     >
-                      <svg 
-                        className="w-full text-slate-900" 
-                        viewBox="0 0 600 420" 
-                        fill="none" 
-                        stroke="currentColor" 
+                      <svg
+                        className="w-full text-slate-900"
+                        viewBox="0 0 600 420"
+                        fill="none"
+                        stroke="currentColor"
                         strokeWidth="1.5"
                       >
                         {layerDimensions && (
@@ -1139,10 +1007,10 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                           <g fontSize="9" fontWeight="bold" fill="#0f172a" textAnchor="middle">
                             <text x="185" y="115" stroke="none">LIVING AREA</text>
                             <text x="185" y="130" fontSize="7" fill="#64748b" stroke="none">AREA: 28.5 SQ.M</text>
-                            
+
                             <text x="350" y="105" stroke="none">MASTER BEDROOM</text>
                             <text x="350" y="120" fontSize="7" fill="#64748b" stroke="none">AREA: 21.0 SQ.M</text>
-                            
+
                             <text x="470" y="105" stroke="none">TERRACE</text>
                             <text x="165" y="270" stroke="none">KITCHEN & DINING</text>
                             <text x="315" y="285" stroke="none">BEDROOM 2</text>
@@ -1223,51 +1091,51 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                   <div className="space-y-2 text-xs">
                     <label className="flex items-center justify-between p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
                       <span className="text-slate-700 font-medium">Walls & Structures</span>
-                      <input 
-                        type="checkbox" 
-                        checked={layerWalls} 
-                        onChange={(e) => setLayerWalls(e.target.checked)} 
-                        className="rounded text-blue-600" 
+                      <input
+                        type="checkbox"
+                        checked={layerWalls}
+                        onChange={(e) => setLayerWalls(e.target.checked)}
+                        className="rounded text-blue-600"
                       />
                     </label>
 
                     <label className="flex items-center justify-between p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
                       <span className="text-slate-700 font-medium">Dimension Lines</span>
-                      <input 
-                        type="checkbox" 
-                        checked={layerDimensions} 
-                        onChange={(e) => setLayerDimensions(e.target.checked)} 
-                        className="rounded text-blue-600" 
+                      <input
+                        type="checkbox"
+                        checked={layerDimensions}
+                        onChange={(e) => setLayerDimensions(e.target.checked)}
+                        className="rounded text-blue-600"
                       />
                     </label>
 
                     <label className="flex items-center justify-between p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
                       <span className="text-slate-700 font-medium">Room Names & Tags</span>
-                      <input 
-                        type="checkbox" 
-                        checked={layerFurniture} 
-                        onChange={(e) => setLayerFurniture(e.target.checked)} 
-                        className="rounded text-blue-600" 
+                      <input
+                        type="checkbox"
+                        checked={layerFurniture}
+                        onChange={(e) => setLayerFurniture(e.target.checked)}
+                        className="rounded text-blue-600"
                       />
                     </label>
 
                     <label className="flex items-center justify-between p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
                       <span className="text-slate-700 font-medium">Digital PRC Seal</span>
-                      <input 
-                        type="checkbox" 
-                        checked={layerSeal} 
-                        onChange={(e) => setLayerSeal(e.target.checked)} 
-                        className="rounded text-blue-600" 
+                      <input
+                        type="checkbox"
+                        checked={layerSeal}
+                        onChange={(e) => setLayerSeal(e.target.checked)}
+                        className="rounded text-blue-600"
                       />
                     </label>
 
                     <label className="flex items-center justify-between p-2 hover:bg-emerald-50/50 rounded-lg cursor-pointer">
                       <span className="text-emerald-800 font-bold">LGU Approval Stamp</span>
-                      <input 
-                        type="checkbox" 
-                        checked={layerAdminApprovalStamp} 
-                        onChange={(e) => setLayerAdminApprovalStamp(e.target.checked)} 
-                        className="rounded text-emerald-600" 
+                      <input
+                        type="checkbox"
+                        checked={layerAdminApprovalStamp}
+                        onChange={(e) => setLayerAdminApprovalStamp(e.target.checked)}
+                        className="rounded text-emerald-600"
                       />
                     </label>
                   </div>
@@ -1293,11 +1161,10 @@ export const PlanAndBlueprintUpload: React.FC<PlanAndBlueprintUploadProps> = ({
                         key={p}
                         type="button"
                         onClick={() => setCurrentPage(p)}
-                        className={`p-2 rounded-xl font-bold transition-colors cursor-pointer ${
-                          currentPage === p
+                        className={`p-2 rounded-xl font-bold transition-colors cursor-pointer ${currentPage === p
                             ? 'bg-blue-600 text-white shadow-xs'
                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                        }`}
+                          }`}
                       >
                         P. {p}
                       </button>

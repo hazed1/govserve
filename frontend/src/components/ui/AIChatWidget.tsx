@@ -116,10 +116,10 @@ The total regulatory fee breakdown consists of:
 
 You can use our **Automated Fee Assessment Calculator** for an instant official computation!`,
     actions_tl: [
-      { label: 'Buksan ang Fee Calculator', tab: 'Fee Assessment & Computation' }
+      { label: 'Mag-apply ng Business Permit', tab: 'Business Registration (New / Renewal)' }
     ],
     actions_en: [
-      { label: 'Open Fee Calculator', tab: 'Fee Assessment & Computation' }
+      { label: 'Apply for Business Permit', tab: 'Business Registration (New / Renewal)' }
     ]
   },
   {
@@ -306,14 +306,12 @@ export const AIChatWidget: React.FC<AIChatWidgetProps> = ({
     if (lang === 'tl') {
       return [
         { label: '📋 Business Requirements', tab: 'Requirements Submission' },
-        { label: '💰 Pagkwenta ng Fees', tab: 'Fee Assessment & Computation' },
         { label: '🏗️ Building Permit Info', tab: 'Building & Construction Permits' },
         { label: '🔍 I-track ang Permit', tab: 'Application Status Tracking' }
       ];
     }
     return [
       { label: '📋 Business Requirements', tab: 'Requirements Submission' },
-      { label: '💰 Compute Permit Fees', tab: 'Fee Assessment & Computation' },
       { label: '🏗️ Building Permit Info', tab: 'Building & Construction Permits' },
       { label: '🔍 Track Application', tab: 'Application Status Tracking' }
     ];
@@ -376,7 +374,6 @@ Maaari kitang gabayan sa mga sumusunod na serbisyo ng lokal na pamahalaan:
 May partikular ka bang gustong malaman o i-verify?`,
         actions: [
           { label: 'Mag-apply ng Business Permit', tab: 'Business Registration (New / Renewal)' },
-          { label: 'Fee Computation', tab: 'Fee Assessment & Computation' },
           { label: 'Status Tracking', tab: 'Application Status Tracking' }
         ]
       };
@@ -394,7 +391,6 @@ I can assist you with the following local government portal services:
 Would you like to explore or verify any specific item?`,
       actions: [
         { label: 'Apply for Business Permit', tab: 'Business Registration (New / Renewal)' },
-        { label: 'Fee Assessment', tab: 'Fee Assessment & Computation' },
         { label: 'Track Application Status', tab: 'Application Status Tracking' }
       ]
     };
