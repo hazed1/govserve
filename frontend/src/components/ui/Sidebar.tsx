@@ -29,7 +29,6 @@ import {
 import { TabType } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { LanguageToggle } from './LanguageToggle';
 import { AISettingsModal } from './AISettingsModal';
 
 interface SidebarProps {
@@ -46,7 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setSidebarOpen,
 }) => {
   const { user } = useAuth();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const isAdmin = user?.role === 'admin';
 
   // AI Governance accordion state
@@ -351,14 +350,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </>
           )}
 
-        </div>
-
-        {/* Sidebar Footer with Language Switcher */}
-        <div className="p-3 border-t border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between min-w-[288px] flex-shrink-0">
-          <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-            {language === 'tl' ? 'Piliin ang Wika:' : 'Language:'}
-          </span>
-          <LanguageToggle />
         </div>
       </aside>
     </>
