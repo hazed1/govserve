@@ -1,22 +1,16 @@
 {
-  "name": "backend",
+  "name": "govserve-backend",
   "version": "1.0.0",
-  "description": "GovCheck Backend API Service",
+  "description": "GovServe Unified Business Permit & AI Governance Backend API",
   "main": "index.js",
-  "dependencies": {
-    "@google/generative-ai": "^0.24.1",
-    "cors": "^2.8.6",
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1",
-    "nodemailer": "^9.0.6",
-    "pg": "^8.23.0"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
-  },
+  "type": "commonjs",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "node --watch index.js"
   },
-  "type": "commonjs"
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
 }
