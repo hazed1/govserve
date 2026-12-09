@@ -36,6 +36,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { fetchAIStatus, AIStatusResponse } from '../../services/aiApi';
 import { AISettingsModal } from './AISettingsModal';
+import { ADMIN_PHOTO_STORAGE_KEY } from '../admin/profile/AdminProfilePage';
 
 interface HeaderProps {
   activeTab: TabType;
@@ -101,6 +102,22 @@ export const Header: React.FC<HeaderProps> = ({
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showAISettingsModal, setShowAISettingsModal] = useState(false);
   const [aiStatus, setAiStatus] = useState<AIStatusResponse | null>(null);
+  const [adminPhoto, setAdminPhoto] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(ADMIN_PHOTO_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const onPhotoUpdated = (e: Event) => {
+      const custom = e as CustomEvent<string>;
+      if (custom.detail) setAdminPhoto(custom.detail);
+    };
+    window.addEventListener('govserve:admin-photo-updated', onPhotoUpdated);
+    return () => window.removeEventListener('govserve:admin-photo-updated', onPhotoUpdated);
+  }, []);
 
   useEffect(() => {
     fetchAIStatus().then(setAiStatus).catch(() => {});
@@ -182,6 +199,15 @@ export const Header: React.FC<HeaderProps> = ({
       }
       return language === 'tl' ? 'Tracker ng E-Permit at Reference Code' : 'E-Permit & Reference Tracker';
     }
+    if (tab === 'Admin Business Permit Portal') {
+      return language === 'tl' ? 'Portal ng Business Permits at Lisensya' : 'Business Permits & Licensing Portal';
+    }
+    if (tab === 'Admin Building Permit Portal') {
+      return language === 'tl' ? 'Portal ng Building Permit at Konstruksyon' : 'Building Permit & Construction Portal';
+    }
+    if (tab === 'Admin Profile') {
+      return language === 'tl' ? 'Profile ng Admin' : 'Admin Profile';
+    }
     if (tab === 'Public Services Portal' || tab === 'Landing Page') {
       return language === 'tl' ? 'Portal ng Serbisyong Publiko at Lisensya' : 'Public Services & Licensing Portal';
     }
@@ -243,10 +269,10 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <header className="bg-white dark:bg-[#080D1A] border-b border-slate-200 dark:border-slate-800/60 h-16 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30 shadow-xs transition-colors duration-200">
         <div className="flex items-center space-x-2 sm:space-x-3">
-          {/* Toggle Sidebar Button (Only visible when sidebar is collapsed) */}
+          {/* Toggle Sidebar Button (On desktop, Admin uses the Mini Icon-Rail expand button instead) */}
           {!sidebarOpen && (
             <button
-              className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+              className={`${user?.role === 'admin' ? 'lg:hidden' : ''} p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer`}
               onClick={() => setSidebarOpen(true)}
               aria-label="Open Sidebar Navigation"
               title="Open Sidebar"
@@ -405,13 +431,47 @@ export const Header: React.FC<HeaderProps> = ({
                   {user?.role === 'admin' ? 'Administrator' : 'Verified Citizen'}
                 </p>
               </div>
-              <div className={`w-8 h-8 rounded-full ${user?.avatarBg || 'bg-blue-600'} flex items-center justify-center text-white font-bold text-xs shadow-xs border border-slate-200 dark:border-slate-700`}>
-                {user ? user.name.split(' ').map(n => n[0]).slice(0, 2).join('') : <User size={16} />}
+              <div className={`w-8 h-8 rounded-full overflow-hidden ${user?.avatarBg || 'bg-blue-600'} flex items-center justify-center text-white font-bold text-xs shadow-xs border border-slate-200 dark:border-slate-700`}>
+                {user?.role === 'admin' && adminPhoto ? (
+                  <img src={adminPhoto} alt="Admin Avatar" className="w-full h-full object-cover" />
+                ) : user ? (
+                  user.name.split(' ').map(n => n[0]).slice(0, 2).join('')
+                ) : (
+                  <User size={16} />
+                )}
               </div>
             </button>
 
             {/* Profile Dropdown Menu */}
             {profileDropdownOpen && (
+              user?.role === 'admin' ? (
+                /* Minimalist Admin Dropdown (Matches Pic 2: User Profile + Log Out ONLY) */
+                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#0D1629] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-1.5 z-50 animate-fadeIn space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileDropdownOpen(false);
+                      onNavigateToTab?.('Admin Profile');
+                    }}
+                    className="w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-[#16233B] transition-colors cursor-pointer"
+                  >
+                    <User size={15} className="text-slate-400 dark:text-slate-400 shrink-0" />
+                    <span>User Profile</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileDropdownOpen(false);
+                      logout();
+                    }}
+                    className="w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/25 hover:bg-rose-100 dark:hover:bg-rose-950/45 transition-colors cursor-pointer"
+                  >
+                    <LogOut size={15} className="shrink-0" />
+                    <span>Log Out</span>
+                  </button>
+                </div>
+              ) : (
               <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 py-2 z-50 animate-fadeIn text-xs">
                 <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
                   <p className="text-xs font-bold text-slate-900 dark:text-white">{user?.name}</p>
@@ -435,11 +495,11 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="p-2 border-b border-slate-100 dark:border-slate-800 space-y-1">
                   <button
                     onClick={() => {
+                      setProfileDropdownOpen(false);
                       setEditName(user?.name || '');
                       setEditPhone(user?.phone || '');
                       setEditDept(user?.department || '');
                       setShowProfileModal(true);
-                      setProfileDropdownOpen(false);
                     }}
                     className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors cursor-pointer"
                   >
@@ -495,6 +555,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                 </div>
               </div>
+              )
             )}
           </div>
         </div>

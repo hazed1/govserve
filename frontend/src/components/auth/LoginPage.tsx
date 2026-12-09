@@ -1,39 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  ShieldCheck, 
-  Lock, 
-  Mail, 
-  User, 
-  Building2, 
-  CheckCircle2, 
-  Sparkles, 
-  KeyRound, 
-  Eye, 
-  EyeOff, 
-  Landmark, 
-  Bot, 
-  Zap, 
-  AlertCircle, 
-  Smartphone, 
-  RefreshCw,
-  Award,
-  Phone,
-  Send,
-  Inbox,
+import {
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  ArrowRight,
+  Globe,
+  AlertCircle,
+  CheckCircle2,
   Clock,
-  X
+  RefreshCw,
+  ShieldCheck,
+  Check
 } from 'lucide-react';
-import { 
-  useAuth, 
-  checkLoginLockout, 
-  getLoginAttempts, 
-  resetLoginAttempts, 
-  MAX_LOGIN_ATTEMPTS 
+import {
+  useAuth,
+  checkLoginLockout,
+  getLoginAttempts,
+  resetLoginAttempts,
+  MAX_LOGIN_ATTEMPTS
 } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { useTheme } from '../../context/ThemeContext';
-import { LanguageToggle } from '../ui/LanguageToggle';
-import { UserRole, MOCK_USERS } from '../../types';
+import { UserRole } from '../../types';
 
 interface LoginPageProps {
   onNavigateToLanding?: () => void;
@@ -41,22 +28,41 @@ interface LoginPageProps {
   initialMode?: 'signin' | 'signup';
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ 
-  onNavigateToLanding, 
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+const CITIES = [
+  'Caloocan City',
+  'Quezon City',
+  'Manila',
+  'Makati City',
+  'Pasig City',
+  'Taguig City',
+  'Mandaluyong City',
+  'Marikina City',
+  'Valenzuela City',
+  'Malabon City',
+  'Navotas City',
+  'Others'
+];
+
+export const LoginPage: React.FC<LoginPageProps> = ({
+  onNavigateToLanding,
   initialRole,
   initialMode = 'signin'
 }) => {
-  const { 
-    login, 
-    quickLogin, 
-    register, 
+  const {
+    login,
+    register,
     checkEmailExists,
     verifyOTP,
     sendOTPEmail,
-    isLoading 
+    isLoading
   } = useAuth();
-  const { t, language } = useLanguage();
-  const { theme, toggleTheme } = useTheme();
+  const { language, setLanguage } = useLanguage();
+  const isTl = language === 'tl';
 
   // View Modes: signin, otp, signup, forgot
   const [authMode, setAuthMode] = useState<'signin' | 'otp' | 'signup' | 'forgot'>(initialMode);
@@ -66,21 +72,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [password, setPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [rememberMe] = useState<boolean>(true);
-  const [selectedRolePreset, setSelectedRolePreset] = useState<UserRole>(() => initialRole || 'user');
+  const [selectedRolePreset] = useState<UserRole>(() => initialRole || 'user');
 
   // OTP Verification State
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const [targetEmail, setTargetEmail] = useState<string>('');
-  const [targetName, setTargetName] = useState<string>('');
+  const [targetEmail] = useState<string>('');
+  const [targetName] = useState<string>('');
   const [isSendingOtp, setIsSendingOtp] = useState<boolean>(false);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState<boolean>(false);
   const [resendCooldown, setResendCooldown] = useState<number>(0);
-  const [expirySeconds, setExpirySeconds] = useState<number>(300); // 5 minutes
+  const [expirySeconds, setExpirySeconds] = useState<number>(300);
   const [pendingRegData, setPendingRegData] = useState<any>(null);
   const [devOtpCode, setDevOtpCode] = useState<string | null>(null);
 
-  // Sign Up Form State (Personal Details, Address, Employment, Login Credentials)
+  // Sign Up Form State
   const [regFirstName, setRegFirstName] = useState<string>('');
   const [regLastName, setRegLastName] = useState<string>('');
   const [regMiddleName, setRegMiddleName] = useState<string>('');
@@ -101,21 +107,41 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [emailError, setEmailError] = useState<string | null>(null);
   const [regPassword, setRegPassword] = useState<string>('');
   const [regConfirmPassword, setRegConfirmPassword] = useState<string>('');
-  const [isPasswordFocused, setIsPasswordFocused] = useState<boolean>(false);
-  const [regRole, setRegRole] = useState<UserRole>('user');
+  const [showRegPassword, setShowRegPassword] = useState<boolean>(false);
 
   // Status & Error Messages
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Login Lockout & Cooldown State (3 failed attempts limit, 60s cooldown)
+  // Login Lockout & Cooldown State
   const [loginCooldown, setLoginCooldown] = useState<number>(0);
   const [remainingAttempts, setRemainingAttempts] = useState<number | null>(null);
 
-  // Permanently maintain dark mode appearance on login/auth page
+  // Maintain crisp light mode & standard 16px root scale on the split-screen login page
   useEffect(() => {
-    document.documentElement.classList.add('dark');
-    document.documentElement.style.colorScheme = 'dark';
+    const root = document.documentElement;
+    const hadDark = root.classList.contains('dark');
+    const applyLightAndScale = () => {
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
+      root.style.fontSize = '16px';
+    };
+    applyLightAndScale();
+    const rafId = window.requestAnimationFrame(applyLightAndScale);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      root.style.fontSize = '';
+      try {
+        const saved = localStorage.getItem('govserve_theme_mode');
+        if (saved === 'dark' || (!saved && hadDark)) {
+          root.classList.add('dark');
+          root.style.colorScheme = 'dark';
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    };
   }, []);
 
   // Check lockout when identifier changes
@@ -124,7 +150,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       const lockout = checkLoginLockout(identifier.trim());
       if (lockout.locked) {
         setLoginCooldown(lockout.remainingSeconds);
-        setErrorMessage(`Too many failed login attempts (3/3). Please wait ${lockout.remainingSeconds} seconds before trying again.`);
+        setErrorMessage(
+          `Too many failed login attempts (3/3). Please wait ${lockout.remainingSeconds} seconds before trying again.`
+        );
       } else {
         const attempts = getLoginAttempts(identifier.trim());
         if (attempts.count > 0 && attempts.count < MAX_LOGIN_ATTEMPTS) {
@@ -154,7 +182,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             return 0;
           }
           const nextVal = prev - 1;
-          setErrorMessage(`Too many failed login attempts (3/3). Please wait ${nextVal} second${nextVal === 1 ? '' : 's'} before trying again.`);
+          setErrorMessage(
+            `Too many failed login attempts (3/3). Please wait ${nextVal} second${nextVal === 1 ? '' : 's'} before trying again.`
+          );
           return nextVal;
         });
       }, 1000);
@@ -190,12 +220,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     return `${m}:${s}`;
   };
 
-  const handleSelectPreset = (role: UserRole) => {
-    setSelectedRolePreset(role);
-    const mock = MOCK_USERS[role];
-    setIdentifier(mock.email);
-    setPassword('GovServe2025!');
+  const switchMode = (mode: 'signin' | 'otp' | 'signup' | 'forgot') => {
+    setAuthMode(mode);
     setErrorMessage(null);
+    setSuccessMessage(null);
   };
 
   const handleSignInSubmit = async (e: React.FormEvent) => {
@@ -204,26 +232,35 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setSuccessMessage(null);
 
     if (loginCooldown > 0) {
-      setErrorMessage(`Too many failed login attempts (3/3). Please wait ${loginCooldown} seconds before trying again.`);
+      setErrorMessage(
+        `Too many failed login attempts (3/3). Please wait ${loginCooldown} seconds before trying again.`
+      );
       return;
     }
 
     if (!identifier.trim()) {
-      setErrorMessage('Please enter your Gmail Address or Citizen / LGU ID.');
+      setErrorMessage(
+        isTl
+          ? 'Pakilagay ang iyong Email Address o Citizen / LGU ID.'
+          : 'Please enter your email address.'
+      );
       return;
     }
     if (!password) {
-      setErrorMessage('Please enter your password.');
+      setErrorMessage(isTl ? 'Pakilagay ang iyong password.' : 'Please enter your password.');
       return;
     }
 
     try {
-      const result = await login({
-        identifier: identifier.trim(),
-        password,
-        rememberMe,
-        role: selectedRolePreset
-      }, false);
+      const result = await login(
+        {
+          identifier: identifier.trim(),
+          password,
+          rememberMe,
+          role: selectedRolePreset
+        },
+        false
+      );
 
       if (!result.success) {
         if (result.cooldownSeconds) {
@@ -232,13 +269,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         } else if (result.remainingAttempts !== undefined) {
           setRemainingAttempts(result.remainingAttempts);
         }
-        setErrorMessage(result.message || 'This Gmail account is not registered. Please create a Citizen Account before logging in.');
+        setErrorMessage(
+          result.message ||
+            (isTl
+              ? 'Hindi nakarehistro ang account na ito o mali ang password.'
+              : 'Invalid email or password. Please try again or create a Citizen account.')
+        );
         return;
       }
 
       setRemainingAttempts(null);
       setLoginCooldown(0);
-      setSuccessMessage('Login successful! Redirecting...');
+      setSuccessMessage(
+        isTl ? 'Matagumpay ang pag-sign in! Nagre-redirect...' : 'Sign in successful! Redirecting...'
+      );
     } catch (err: any) {
       setErrorMessage(err?.message || 'Authentication failed. Please verify credentials.');
     }
@@ -247,28 +291,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const handleDigitChange = (index: number, value: string) => {
     const cleaned = value.replace(/[^0-9]/g, '');
     const updated = [...otpDigits];
-
     if (!cleaned) {
       updated[index] = '';
       setOtpDigits(updated);
       return;
     }
-
-    const digit = cleaned.slice(-1);
-    updated[index] = digit;
+    updated[index] = cleaned.slice(-1);
     setOtpDigits(updated);
     setErrorMessage(null);
-
     if (index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
   };
 
   const handleDigitKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace') {
-      if (!otpDigits[index] && index > 0) {
-        inputRefs.current[index - 1]?.focus();
-      }
+    if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
     } else if (e.key === 'ArrowLeft' && index > 0) {
       inputRefs.current[index - 1]?.focus();
     } else if (e.key === 'ArrowRight' && index < 5) {
@@ -280,16 +318,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     e.preventDefault();
     const pasted = e.clipboardData.getData('text').replace(/[^0-9]/g, '').slice(0, 6);
     if (!pasted) return;
-
     const updated = [...otpDigits];
     for (let i = 0; i < 6; i++) {
       updated[i] = pasted[i] || '';
     }
     setOtpDigits(updated);
     setErrorMessage(null);
-
-    const nextIndex = Math.min(pasted.length, 5);
-    inputRefs.current[nextIndex]?.focus();
+    inputRefs.current[Math.min(pasted.length, 5)]?.focus();
   };
 
   const handleVerifyOtpSubmit = async (e: React.FormEvent) => {
@@ -298,8 +333,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setSuccessMessage(null);
 
     const cleanCode = otpDigits.join('').trim();
-    if (!cleanCode || cleanCode.length < 6) {
-      setErrorMessage('Please enter the complete 6-digit verification code from your Gmail.');
+    if (cleanCode.length < 6) {
+      setErrorMessage('Please enter the complete 6-digit verification code.');
       return;
     }
 
@@ -307,25 +342,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     try {
       const res = await verifyOTP(cleanCode, targetEmail);
       if (!res.success) {
-        setErrorMessage(res.message || 'Invalid verification code. Please check your Gmail or request a new code.');
+        setErrorMessage(res.message || 'Invalid verification code.');
         setIsVerifyingOtp(false);
         return;
       }
 
-      // If completing a pending registration, register user now that email is verified
       if (pendingRegData) {
         const regRes = await register(pendingRegData);
         if (regRes.success) {
-          setSuccessMessage('Email verified & Account registered successfully! Welcome to GovServe.');
+          setSuccessMessage('Email verified & account registered! Welcome to GovServe.');
         } else {
           setErrorMessage(regRes.message || 'Registration failed after verification.');
         }
         setPendingRegData(null);
       } else {
-        setSuccessMessage('Account verified successfully! Setting up your workspace...');
+        setSuccessMessage('Account verified successfully! Opening your dashboard...');
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || 'Failed to verify OTP code. Please try again.');
+      setErrorMessage(err?.message || 'Failed to verify OTP code.');
       setIsVerifyingOtp(false);
     }
   };
@@ -335,15 +369,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setIsSendingOtp(true);
     setErrorMessage(null);
     setSuccessMessage(null);
-
     try {
-      const purpose = pendingRegData ? 'registration' : 'resend';
-      const res = await sendOTPEmail(targetEmail, targetName, purpose);
+      const res = await sendOTPEmail(
+        targetEmail,
+        targetName,
+        pendingRegData ? 'registration' : 'resend'
+      );
       if (!res.success) {
-        setErrorMessage(res.message || 'Failed to resend verification email. Please try again.');
-        if (res.cooldown) {
-          setResendCooldown(res.cooldown);
-        }
+        setErrorMessage(res.message || 'Failed to resend verification email.');
+        if (res.cooldown) setResendCooldown(res.cooldown);
       } else {
         setResendCooldown(60);
         setExpirySeconds(300);
@@ -353,9 +387,32 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         setTimeout(() => inputRefs.current[0]?.focus(), 150);
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || 'Failed to resend verification email. Please try again.');
+      setErrorMessage(err?.message || 'Failed to resend verification email.');
     } finally {
       setIsSendingOtp(false);
+    }
+  };
+
+  const handleEmailChange = (val: string) => {
+    setRegEmail(val);
+    if (emailError) setEmailError(null);
+  };
+
+  const handleEmailBlur = async () => {
+    const clean = regEmail.trim();
+    if (!clean) {
+      setEmailError(null);
+      return;
+    }
+    const exists = await checkEmailExists(clean);
+    if (exists) {
+      setEmailError(
+        isTl
+          ? 'Ang email address na ito ay nakarehistro na.'
+          : 'This email address is already registered. Please sign in instead.'
+      );
+    } else {
+      setEmailError(null);
     }
   };
 
@@ -380,20 +437,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       setErrorMessage('Please provide a valid 4-digit Year (e.g. 1998).');
       return;
     }
-    if (!regCity) {
-      setErrorMessage('Please select your City.');
-      return;
-    }
-    if (regCity === 'Others' && !regCustomCity.trim()) {
-      setErrorMessage('Please specify your city.');
+    if (!regCity || (regCity === 'Others' && !regCustomCity.trim())) {
+      setErrorMessage('Please select or specify your City.');
       return;
     }
     if (!regStreet.trim() || !regBarangay.trim()) {
       setErrorMessage('Street and Barangay are required.');
-      return;
-    }
-    if (!regWorking) {
-      setErrorMessage('Please indicate if you are working.');
       return;
     }
     if (!regSex) {
@@ -405,16 +454,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
     if (!regEmail.trim()) {
-      setErrorMessage(language === 'tl' ? 'Kinakailangan ang Email Address.' : 'Email Address is required.');
+      setErrorMessage('Email Address is required.');
       return;
     }
 
-    // Strict duplicate check before submitting registration
     const isAlreadyTaken = await checkEmailExists(regEmail.trim());
     if (isAlreadyTaken) {
-      const msg = language === 'tl'
-        ? 'Ang Gmail address na ito ay nagamit na / nakarehistro na. Bawal na ulet itong gamitin.'
-        : 'This Gmail address is already registered. Please sign in or use a different email.';
+      const msg = isTl
+        ? 'Ang email address na ito ay nakarehistro na.'
+        : 'This email address is already registered. Please sign in or use a different email.';
       setErrorMessage(msg);
       setEmailError(msg);
       return;
@@ -424,9 +472,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     const hasUpper = /[A-Z]/.test(regPassword);
     const hasNumber = /[0-9]/.test(regPassword);
     const hasMinLen = regPassword.length >= 8;
-
     if (!hasLower || !hasUpper || !hasNumber || !hasMinLen) {
-      setErrorMessage('Password must contain a lowercase letter, a capital (uppercase) letter, a number, and minimum 8 characters.');
+      setErrorMessage(
+        'Password must include a lowercase letter, an uppercase letter, a number, and at least 8 characters.'
+      );
       return;
     }
     if (regPassword !== regConfirmPassword) {
@@ -435,8 +484,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     }
 
     const finalCity = regCity === 'Others' ? regCustomCity.trim() : regCity;
-    const constructedFullName = `${regFirstName.trim()} ${regMiddleName.trim() ? regMiddleName.trim() + ' ' : ''}${regLastName.trim()}${regSuffix ? ' ' + regSuffix : ''}`.trim();
-    const constructedAddress = `${regHouseNo.trim() ? regHouseNo.trim() + ' ' : ''}${regStreet.trim()}, ${regBarangay.trim()}, ${finalCity}`.trim();
+    const constructedFullName = `${regFirstName.trim()} ${
+      regMiddleName.trim() ? regMiddleName.trim() + ' ' : ''
+    }${regLastName.trim()}${regSuffix ? ' ' + regSuffix : ''}`.trim();
+    const constructedAddress = `${
+      regHouseNo.trim() ? regHouseNo.trim() + ' ' : ''
+    }${regStreet.trim()}, ${regBarangay.trim()}, ${finalCity}`.trim();
     const constructedBirthDate = `${regBirthMonth} ${regBirthDay}, ${regBirthYear}`;
 
     const regData = {
@@ -465,905 +518,751 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     try {
       const regResult = await register(regData);
       if (regResult.success) {
-        setSuccessMessage(language === 'tl' ? 'Matagumpay ang pagpaparehistro! Papasok na sa portal...' : 'Registration successful! Redirecting to portal...');
+        setSuccessMessage(
+          isTl
+            ? 'Matagumpay ang pagpaparehistro! Papasok na sa portal...'
+            : 'Registration successful! Redirecting to portal...'
+        );
       } else {
-        const errorMsg = regResult.message || (language === 'tl' ? 'Bigo ang pagpaparehistro. Pakisubukang muli.' : 'Registration failed. Please try again.');
-        setErrorMessage(errorMsg);
-        if (errorMsg.toLowerCase().includes('already registered') || errorMsg.toLowerCase().includes('nagamit na') || errorMsg.toLowerCase().includes('nakarehistro')) {
-          setEmailError(
-            language === 'tl'
-              ? 'Ang Gmail address na ito ay nagamit na / nakarehistro na. Bawal na ulet itong gamitin.'
-              : 'This Gmail address is already registered. Please sign in or use a different email.'
-          );
-        }
+        setErrorMessage(regResult.message || 'Registration failed. Please try again.');
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || (language === 'tl' ? 'Bigo ang pagpaparehistro. Pakisubukang muli.' : 'Registration failed. Please try again.'));
+      setErrorMessage(err?.message || 'Registration failed. Please try again.');
     } finally {
       setIsSendingOtp(false);
     }
   };
 
-  const handleEmailChange = (val: string) => {
-    setRegEmail(val);
-    if (emailError) {
-      setEmailError(null);
-    }
-  };
-
-  const handleEmailBlur = async () => {
-    const clean = regEmail.trim();
-    if (!clean) {
-      setEmailError(null);
-      return;
-    }
-    const exists = await checkEmailExists(clean);
-    if (exists) {
-      setEmailError(
-        language === 'tl'
-          ? 'Ang Gmail address na ito ay nagamit na / nakarehistro na. Bawal na ulet itong gamitin.'
-          : 'This Gmail address is already registered. Please sign in or use a different email.'
-      );
-    } else {
-      setEmailError(null);
-    }
-  };
-
   const handleForgotPasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSuccessMessage(`Password recovery instructions have been sent to ${identifier || 'your email'}.`);
+    if (!identifier.trim()) {
+      setErrorMessage(
+        isTl ? 'Pakilagay ang iyong email address.' : 'Please enter your email address.'
+      );
+      return;
+    }
+    setErrorMessage(null);
+    setSuccessMessage(
+      isTl
+        ? `Naipadala na ang password recovery instructions sa ${identifier}.`
+        : `Password recovery instructions have been sent to ${identifier}.`
+    );
     setTimeout(() => {
-      setAuthMode('signin');
-      setSuccessMessage(null);
+      switchMode('signin');
     }, 3000);
   };
 
-  return (
-    <div className="dark min-h-screen w-full flex flex-col lg:flex-row font-sans antialiased overflow-x-hidden bg-[#0B192C] text-slate-100 transition-colors duration-200">
-      
-      {/* ========================================================================= */}
-      {/* LEFT COLUMN: Clean White in Light Mode / Pure Navy Blue in Dark Mode */}
-      {/* ========================================================================= */}
-      <div className={`w-full ${authMode === 'signup' ? 'lg:w-[35%]' : 'lg:w-1/2'} p-8 lg:p-14 flex flex-col justify-between relative bg-[#0B192C] text-slate-100 border-b lg:border-b-0 lg:border-r border-slate-800 shadow-2xl overflow-hidden transition-all duration-300`}>
+  const inputBaseCls =
+    'w-full rounded-[8px] border border-[#d9dee7] bg-[#fbfcfe] px-3.5 py-2.5 text-[14px] text-[#1b2436] placeholder:text-[#94a3b8] transition-all focus:border-[#1870d5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1870d5]/12';
 
-        {/* Perfectly Centered Official Government Seal Watermark Background */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden select-none z-0">
-          <img 
-            src="/government-logo.png" 
-            alt="Official Seal Background" 
-            className="w-[450px] sm:w-[540px] lg:w-[620px] max-w-none opacity-10 dark:opacity-15 pointer-events-none drop-shadow-md dark:drop-shadow-2xl" 
+  const pwHasLower = /[a-z]/.test(regPassword);
+  const pwHasUpper = /[A-Z]/.test(regPassword);
+  const pwHasNum = /[0-9]/.test(regPassword);
+  const pwHasLen = regPassword.length >= 8;
+
+  return (
+    <div className="govserve-public-light govserve-civic-font min-h-dvh w-full bg-[#f9fafc] text-[#1b2436] antialiased lg:grid lg:grid-cols-2">
+      {/* ================================================================= */}
+      {/* LEFT PANEL: DEEP CIVIC NAVY BRANDING + WATERMARK SEAL             */}
+      {/* ================================================================= */}
+      <aside
+        className="relative flex flex-col justify-between overflow-hidden px-8 py-8 text-white sm:px-12 sm:py-10 lg:sticky lg:top-0 lg:h-dvh lg:px-14 lg:py-11"
+        style={{
+          backgroundImage: 'linear-gradient(180deg, #10305e 0%, #0f2c59 55%, #0b2348 100%)',
+        }}
+      >
+        {/* Oversized Centered Official Seal Watermark */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none">
+          <img
+            src="/government-logo.png"
+            alt="GovServe Official Seal Watermark"
+            className="w-[min(82%,520px)] max-w-none opacity-20 mix-blend-screen"
           />
         </div>
 
-        {/* Top Header & Branding with Back to Home Button */}
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="mb-6">
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-              {language === 'tl' ? 'Sentro ng E-Permit at Paglilisensya ng Negosyo' : 'E-Permit & Business Licensing Hub'}
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-              {language === 'tl' ? 'Republika ng Pilipinas • Lokal na Pamahalaan' : 'Republic of the Philippines • Local Government Unit'}
-            </p>
-          </div>
-        </div>
-
-        {/* Centered Main Title & Subtitle */}
-        <div className="relative z-10 my-auto py-10 flex flex-col items-center justify-center text-center max-w-xl mx-auto">
-          <h2 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-black text-slate-900 dark:text-white leading-[1.15] tracking-tight drop-shadow-xs dark:drop-shadow-md text-center">
-            {language === 'tl' ? (
-              <>
-                Paglilisensya At <br />
-                Permiso sa Negosyo
-              </>
-            ) : (
-              <>
-                Licensing And <br />
-                Business Permit
-              </>
-            )}
-          </h2>
-          <p className="mt-4 text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed text-center max-w-lg font-normal">
-            {language === 'tl'
-              ? 'Isang sentralisadong digital na plataporma para sa ligtas na pamamahala ng mga serbisyo sa paglilisensya ng lokal na pamahalaan, mga permiso sa negosyo, account ng mga nagbabayad ng buwis, at mga opisyal na talaan.'
-              : 'A centralized digital platform for securely managing local government licensing services, business permits, taxpayer accounts, and official records.'}
+        {/* Top-Left Eyebrow */}
+        <div className="relative z-10">
+          <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/85">
+            {isTl ? 'PAMAMAHALA NG PERMIT AT LISENSYA' : 'PERMITS & LICENSING MANAGEMENT'}
           </p>
         </div>
 
-        {/* Bottom Tagline / Official Notice */}
-        <div className="relative z-10 pt-6 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <span className="font-semibold tracking-wider uppercase text-[11px] text-slate-600 dark:text-slate-400">
-            {language === 'tl' ? 'Opisyal na Portal ng LGU' : 'Official LGU Portal'}
-          </span>
-          <span className="text-[11px] text-slate-400 dark:text-slate-500">
-            {language === 'tl' ? 'Republika ng Pilipinas' : 'Republic of the Philippines'}
-          </span>
+        {/* Center Hero Title & Description */}
+        <div className="relative z-10 my-10 flex flex-col items-center text-center lg:my-auto">
+          <h1 className="max-w-[16ch] text-[clamp(30px,3.2vw,45px)] font-extrabold leading-[1.12] tracking-[-0.025em] text-white drop-shadow-xs">
+            {isTl
+              ? 'Pamamahala ng Permit at Lisensya'
+              : 'Permits and Licensing Management'}
+          </h1>
+          <p className="mt-5 max-w-[44ch] text-[14.5px] leading-[1.7] text-[#e7eefc]/85">
+            {isTl
+              ? 'Isang sentralisadong digital na plataporma para sa ligtas na pamamahala ng mga business permit, building approval, prangkisa ng transportasyon, at opisyal na e-permit.'
+              : 'A centralized digital platform for securely managing local government business permits, building approvals, transport franchises, and digital e-permit releases.'}
+          </p>
         </div>
-      </div>
 
-      {/* ========================================================================= */}
-      {/* RIGHT COLUMN: Authentication Card */}
-      {/* ========================================================================= */}
-      <div 
-        className={`w-full ${authMode === 'signup' ? 'lg:w-[65%]' : 'lg:w-1/2'} p-4 sm:p-8 lg:p-10 flex flex-col justify-center items-center relative bg-[#0B192C] text-slate-100 transition-all duration-300 min-h-screen`}
-      >
-        <div className={`w-full ${authMode === 'signup' ? 'max-w-[760px]' : 'max-w-[440px]'} transition-all duration-300`}>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            {onNavigateToLanding ? (
+        {/* Bottom-Left Official LGU Footer */}
+        <div className="relative z-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-white/75">
+            {isTl
+              ? 'REPUBLIKA NG PILIPINAS • LOKAL NA PAMAHALAAN'
+              : 'REPUBLIC OF THE PHILIPPINES • LOCAL GOVERNMENT UNIT'}
+          </p>
+        </div>
+      </aside>
+
+      {/* ================================================================= */}
+      {/* RIGHT PANEL: LIGHT FORM AREA + ELEVATED WHITE CARD                */}
+      {/* ================================================================= */}
+      <main className="flex min-h-[calc(100dvh-260px)] flex-col items-center justify-center bg-[#f9fafc] px-5 py-10 sm:px-8 lg:min-h-dvh">
+        <div
+          className={`w-full transition-all duration-300 ${
+            authMode === 'signup' ? 'max-w-[540px]' : 'max-w-[404px]'
+          }`}
+        >
+          {/* Top-Right Language Switcher Pill */}
+          <div className="mb-3.5 flex justify-end">
+            <div
+              className="inline-flex items-center gap-1 rounded-full border border-[#e5eaf2] bg-[#f8fafc] p-1 shadow-[0_1px_2px_rgba(15,44,89,0.04)]"
+              role="group"
+              aria-label="Language switcher"
+            >
+              <Globe className="ml-2 mr-0.5 h-3.5 w-3.5 text-[#61708a]" />
               <button
                 type="button"
-                onClick={onNavigateToLanding}
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-400 hover:text-blue-400 transition-colors cursor-pointer"
+                onClick={() => setLanguage('en')}
+                className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-all cursor-pointer ${
+                  language === 'en'
+                    ? 'bg-[#1870d5] text-white shadow-xs'
+                    : 'text-[#61708a] hover:text-[#0f2c58]'
+                }`}
               >
-                <span>{language === 'tl' ? 'Bumalik sa Tahanan' : 'Back to Public Home'}</span>
+                English
               </button>
-            ) : <div />}
-
-            <div className="flex items-center space-x-2 ml-auto">
-              <LanguageToggle />
-              {authMode !== 'signin' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode('signin');
-                    setErrorMessage(null);
-                    setSuccessMessage(null);
-                  }}
-                  className="inline-flex items-center space-x-1 text-xs font-bold text-slate-400 hover:text-blue-400 transition-colors cursor-pointer"
-                >
-                  <span>{t('back_to_login', 'Sign In')}</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setLanguage('tl')}
+                className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-all cursor-pointer ${
+                  language === 'tl'
+                    ? 'bg-[#1870d5] text-white shadow-xs'
+                    : 'text-[#61708a] hover:text-[#0f2c58]'
+                }`}
+              >
+                Filipino
+              </button>
             </div>
           </div>
 
-          {/* MAIN AUTH CARD */}
-          <div className="border border-slate-700/60 rounded-2xl p-6 sm:p-7 shadow-2xl relative overflow-hidden bg-[#071322]/95 text-slate-100">
+          {/* Elevated Crisp White Card */}
+          <div className="rounded-[14px] border border-[#edf0f4] bg-white px-7 pt-7 pb-6 shadow-[0_18px_45px_rgba(15,44,88,0.09)]">
+            {/* Back to Homepage Pill */}
+            <div className="mb-5">
+              {authMode === 'signin' ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigateToLanding?.()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e3eaf5] bg-[#f4f7fc] px-3.5 py-1.5 text-[12px] font-semibold text-[#1870d5] transition-colors hover:bg-[#eaf2fd] cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>{isTl ? 'Bumalik sa homepage' : 'Back to homepage'}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => switchMode('signin')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e3eaf5] bg-[#f4f7fc] px-3.5 py-1.5 text-[12px] font-semibold text-[#1870d5] transition-colors hover:bg-[#eaf2fd] cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>{isTl ? 'Bumalik sa Sign in' : 'Back to Sign in'}</span>
+                </button>
+              )}
+            </div>
 
-            {/* Error / Success Toast Banner */}
+            {/* Alerts */}
             {errorMessage && (
-              <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start space-x-2 animate-shake">
-                <AlertCircle size={16} className="text-red-600 mt-0.5 flex-shrink-0" />
-                <div className="flex-1 font-medium">{errorMessage}</div>
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-[12.5px] font-medium text-rose-700">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                <span>{errorMessage}</span>
               </div>
             )}
-
-            {/* Success Message Banner */}
             {successMessage && (
-              <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center space-x-2">
-                <CheckCircle2 size={16} className="text-emerald-600 flex-shrink-0" />
-                <div className="flex-1 font-semibold">{successMessage}</div>
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-[12.5px] font-medium text-emerald-700">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <span>{successMessage}</span>
               </div>
             )}
 
-            {authMode === 'otp' ? (
+            {/* ----------------------------------------------------------- */}
+            {/* MODE 1: UNIFIED SIGN IN                                     */}
+            {/* ----------------------------------------------------------- */}
+            {authMode === 'signin' && (
+              <div>
+                <h2 className="text-[31px] font-extrabold leading-tight tracking-[-0.03em] text-[#0f2c58]">
+                  {isTl ? 'Mag-sign in' : 'Sign in'}
+                </h2>
+                <p className="mt-2 text-[13.5px] leading-[1.55] text-[#61708a]">
+                  {isTl
+                    ? 'Dito pumapasok ang mga Citizen at LGU Admin account — awtomatiko naming bubuksan ang tamang dashboard para sa iyo.'
+                    : 'Citizen and LGU admin accounts all sign in here — we open the right dashboard for your account.'}
+                </p>
 
-              /* CASE 1: GMAIL 2-FACTOR OTP VERIFICATION */
-              <div className="space-y-4 animate-fadeIn">
-                {/* Header */}
-                <div className="text-center pb-2 border-b border-slate-100 dark:border-slate-800">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center mx-auto mb-2.5 shadow-xs">
-                    <Mail size={24} className="text-blue-600" />
-                  </div>
-                  <h2 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-                    {language === 'tl' ? 'I-beripika ang Iyong Email' : 'Verify Your Email'}
-                  </h2>
-                </div>
-
-                {/* Green Success Banner below Header */}
-                {successMessage && (
-                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-400 text-xs flex items-center space-x-2.5 shadow-sm">
-                    <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                    <div className="flex-1 font-semibold">{successMessage}</div>
-                  </div>
-                )}
-
-                {/* 6 Individual Digit Boxes Form */}
-                <form onSubmit={handleVerifyOtpSubmit} className="space-y-5">
+                <form onSubmit={handleSignInSubmit} className="mt-6 space-y-4">
+                  {/* Email */}
                   <div>
-                    <div className="mb-2">
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                        {language === 'tl' ? 'Ilagay ang 6-Digit Code' : 'Enter 6-Digit Code'}
-                      </label>
-                    </div>
-
-                    <div className="flex justify-between items-center gap-1.5 sm:gap-2" onPaste={handleDigitPaste}>
-                      {otpDigits.map((digit, idx) => (
-                        <input
-                          key={idx}
-                          ref={(el) => { inputRefs.current[idx] = el; }}
-                          type="text"
-                          inputMode="numeric"
-                          pattern="[0-9]*"
-                          maxLength={1}
-                          value={digit}
-                          disabled={isVerifyingOtp}
-                          onChange={(e) => handleDigitChange(idx, e.target.value)}
-                          onKeyDown={(e) => handleDigitKeyDown(idx, e)}
-                          className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-2xl font-black font-mono rounded-xl border transition-all duration-150 focus:outline-none ${
-                            digit
-                              ? 'border-blue-500 bg-blue-50/60 text-blue-900 dark:text-white dark:bg-blue-950/40 ring-2 ring-blue-500/20 shadow-xs'
-                              : 'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20'
-                          }`}
-                          required
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Verify Button */}
-                  <button
-                    type="submit"
-                    disabled={isVerifyingOtp || otpDigits.join('').length < 6}
-                    className={`w-full py-3.5 font-bold text-xs rounded-xl shadow-lg transition-all duration-200 flex items-center justify-center space-x-2 ${
-                      otpDigits.join('').length === 6 && !isVerifyingOtp
-                        ? 'bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-600/25 cursor-pointer'
-                        : 'bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-600 cursor-not-allowed'
-                    }`}
-                  >
-                    {isVerifyingOtp ? (
-                      <>
-                        <RefreshCw size={16} className="animate-spin" />
-                        <span>{language === 'tl' ? 'Sinusuri ang Code...' : 'Verifying Code...'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShieldCheck size={16} />
-                        <span>{language === 'tl' ? 'I-beripika ang Code' : 'Verify Code'}</span>
-                      </>
-                    )}
-                  </button>
-
-                  {/* Resend Code Section */}
-                  <div className="text-center pt-1">
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">
-                      {language === 'tl' ? 'Hindi natanggap ang code?' : "Didn't receive the code?"}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleResendOtp}
-                      disabled={resendCooldown > 0 || isSendingOtp}
-                      className={`text-xs font-bold transition-colors ${
-                        resendCooldown > 0 || isSendingOtp
-                          ? 'text-slate-400 dark:text-slate-600 cursor-not-allowed'
-                          : 'text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 cursor-pointer underline'
-                      }`}
+                    <label
+                      htmlFor="login-email"
+                      className="mb-1.5 block text-[13px] font-semibold text-[#1b2436]"
                     >
-                      {isSendingOtp
-                        ? (language === 'tl' ? 'Ipinapadala ang bagong code...' : 'Sending new code...')
-                        : resendCooldown > 0
-                        ? (language === 'tl' ? `Maaaring magpadala muli sa loob ng ${resendCooldown} segundo` : `Resend available in ${resendCooldown} seconds`)
-                        : (language === 'tl' ? 'Ipadala Muli ang Code' : 'Resend Code')}
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-            ) : authMode === 'signin' ? (
-              
-              /* CASE 2: SIGN IN FORM */
-              <div className="space-y-5">
-                
-                {/* Header */}
-                <div className="pb-2.5 border-b border-slate-800">
-                  <h2 className="text-xl font-black tracking-tight text-white">
-                    {t('sign_in', 'Sign In')}
-                  </h2>
-                  <p className="text-xs text-slate-400 mt-1">
-                    {language === 'tl' ? 'I-access ang iyong permit sa negosyo o officer workspace' : 'Access your business permit or officer workspace'}
-                  </p>
-                </div>
-
-                <form onSubmit={handleSignInSubmit} className="space-y-4">
-                  {/* Identifier Input */}
-                  <div>
-                    <label className="block text-xs font-bold mb-1.5 text-slate-300">
-                      {language === 'tl' ? 'Email Address o Citizen / LGU ID' : 'Email Address or Citizen / LGU ID'}
+                      {isTl ? 'Email' : 'Email'}
                     </label>
-                    <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <Mail size={16} />
-                      </div>
-                      <input
-                        type="text"
-                        value={identifier}
-                        onChange={(e) => setIdentifier(e.target.value)}
-                        placeholder="e.g. your.email@example.com or PH-CITIZEN-100234"
-                        className="w-full pl-10 pr-10 py-2.5 rounded-xl text-xs transition-all font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-[#08101e] border border-slate-700/80 text-white placeholder:text-slate-500 focus:bg-[#0c172a]"
-                        required
-                      />
-                      {identifier && (
-                        <button
-                          type="button"
-                          tabIndex={-1}
-                          onClick={() => setIdentifier('')}
-                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
-                          title="Clear input"
-                        >
-                          <X size={15} />
-                        </button>
-                      )}
-                    </div>
+                    <input
+                      id="login-email"
+                      type="email"
+                      autoComplete="email"
+                      value={identifier}
+                      onChange={(e) => setIdentifier(e.target.value)}
+                      placeholder="name@example.com"
+                      className={inputBaseCls}
+                    />
                   </div>
 
-                  {/* Password Input */}
+                  {/* Password */}
                   <div>
-                    <label className="block text-xs font-bold mb-1.5 text-slate-300">
-                      Password
+                    <label
+                      htmlFor="login-password"
+                      className="mb-1.5 block text-[13px] font-semibold text-[#1b2436]"
+                    >
+                      {isTl ? 'Password' : 'Password'}
                     </label>
                     <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <Lock size={16} />
-                      </div>
                       <input
+                        id="login-password"
                         type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••••••••"
-                        className="w-full pl-10 pr-10 py-2.5 rounded-xl text-xs transition-all font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-[#08101e] border border-slate-700/80 text-white placeholder:text-slate-500 focus:bg-[#0c172a]"
-                        required
+                        placeholder="••••••••"
+                        className={`${inputBaseCls} pr-10`}
                       />
                       <button
                         type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200 transition-colors"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        className="absolute inset-y-0 right-2.5 flex items-center text-[#61708a] hover:text-[#0f2c58] cursor-pointer"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
                       >
-                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
                   </div>
 
-                  {/* Forgot Password */}
-                  <div className="flex items-center justify-end text-xs pt-1">
+                  {/* Remaining Attempts & Forgot Password Row */}
+                  <div className="flex items-center justify-between pt-0.5">
+                    {remainingAttempts !== null && loginCooldown === 0 ? (
+                      <span className="text-[11.5px] font-medium text-amber-700">
+                        {remainingAttempts} attempt{remainingAttempts === 1 ? '' : 's'} remaining
+                      </span>
+                    ) : (
+                      <span />
+                    )}
                     <button
                       type="button"
-                      onClick={() => setAuthMode('forgot')}
-                      className="text-[11px] text-blue-500 hover:text-blue-400 font-medium transition-colors cursor-pointer"
+                      onClick={() => switchMode('forgot')}
+                      className="text-[12.5px] font-semibold text-[#1870d5] underline underline-offset-2 hover:text-[#125bb0] cursor-pointer"
                     >
-                      {language === 'tl' ? 'Nakalimutan ang Password?' : 'Forgot Password?'}
+                      {isTl ? 'Nakalimutan ang password?' : 'Forgot password?'}
                     </button>
                   </div>
 
-                  {/* Submit Button */}
+                  {/* Primary Sign In Pill Button */}
                   <button
                     type="submit"
                     disabled={isLoading || loginCooldown > 0}
-                    className={`w-full py-3 font-bold text-xs rounded-xl shadow-lg transition-all duration-200 flex items-center justify-center space-x-2 group ${
-                      loginCooldown > 0
-                        ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed border border-slate-300 dark:border-slate-700'
-                        : 'bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-600/25 cursor-pointer'
-                    }`}
+                    className="group mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#1870d5] px-5 py-3 text-[14.5px] font-bold text-white shadow-[0_8px_20px_rgba(24,112,213,0.28)] transition-all hover:bg-[#125bb0] disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.99] cursor-pointer"
                   >
                     {isLoading ? (
-                      <>
-                        <RefreshCw size={16} className="animate-spin" />
-                        <span>{language === 'tl' ? 'Sinusuri ang Kredensyal...' : 'Authenticating Credentials...'}</span>
-                      </>
+                      <span>{isTl ? 'Sinusuri...' : 'Signing in...'}</span>
+                    ) : loginCooldown > 0 ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-4 w-4" />
+                        Wait {loginCooldown}s
+                      </span>
                     ) : (
-                      <span>{language === 'tl' ? 'Mag-sign In' : 'Sign In'}</span>
+                      <>
+                        <span>{isTl ? 'Mag-sign in' : 'Sign in'}</span>
+                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </>
                     )}
                   </button>
                 </form>
 
-                {/* Switch to Register Note */}
-                <div className="pt-3 text-center text-xs text-slate-400">
-                  <span>{language === 'tl' ? 'Unang beses mag-apply para sa permit? ' : 'First time applying for a business permit? '}</span>
+                {/* Subtle Registration Switch */}
+                <div className="mt-5 border-t border-[#eef2f7] pt-4 text-center text-[12.5px] text-[#61708a]">
+                  {isTl ? 'Wala pang Citizen account?' : "Don't have a Citizen account yet?"}{' '}
                   <button
                     type="button"
-                    onClick={() => {
-                      setAuthMode('signup');
-                      setErrorMessage(null);
-                    }}
-                    className="text-blue-400 hover:text-blue-300 font-bold transition-colors cursor-pointer"
+                    onClick={() => switchMode('signup')}
+                    className="font-semibold text-[#1870d5] hover:text-[#125bb0] hover:underline cursor-pointer"
                   >
-                    {language === 'tl' ? 'Gumawa ng Citizen Account' : 'Create Citizen Account'}
+                    {isTl ? 'Mag-rehistro' : 'Create an account'}
                   </button>
                 </div>
               </div>
+            )}
 
-            ) : authMode === 'signup' ? (
+            {/* ----------------------------------------------------------- */}
+            {/* MODE 2: FORGOT PASSWORD                                     */}
+            {/* ----------------------------------------------------------- */}
+            {authMode === 'forgot' && (
+              <div>
+                <h2 className="text-[26px] font-extrabold leading-tight tracking-[-0.025em] text-[#0f2c58]">
+                  {isTl ? 'I-reset ang Password' : 'Forgot password'}
+                </h2>
+                <p className="mt-2 text-[13.5px] leading-[1.55] text-[#61708a]">
+                  {isTl
+                    ? 'Ilagay ang iyong nakarehistrong email address upang makatanggap ng password recovery instructions.'
+                    : 'Enter your registered email address and we will send password recovery instructions.'}
+                </p>
 
-              /* CASE 3: SIGN UP / REGISTER FORM */
-              <div className="space-y-5">
-                <div className="pb-2 border-b border-slate-200">
-                  <h2 className="text-xl font-black tracking-tight text-slate-900">
-                    {language === 'tl' ? 'Rehistrasyon ng Mamamayan' : 'Citizen Registration'}
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    {language === 'tl' ? 'Gumawa ng GovServe unified portal account' : 'Create a GovServe unified portal account'}
-                  </p>
-                </div>
-
-                <form onSubmit={handleRegisterSubmit} className="space-y-5">
-                  {/* SECTION 1: PERSONAL DETAILS */}
+                <form onSubmit={handleForgotPasswordSubmit} className="mt-6 space-y-4">
                   <div>
-                    <h3 className="text-sm font-bold text-[#1a5f7a] mb-2.5">
-                      {language === 'tl' ? 'Mga Personal na Detalye' : 'Personal Details'}
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {!regFirstName.trim() && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Pangalan:' : 'First name:'}
-                        </label>
-                        <input
-                          type="text"
-                          value={regFirstName}
-                          onChange={(e) => setRegFirstName(e.target.value)}
-                          placeholder={language === 'tl' ? 'Ilagay ang pangalan' : 'Enter first name'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {!regLastName.trim() && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Apelyido:' : 'Last name:'}
-                        </label>
-                        <input
-                          type="text"
-                          value={regLastName}
-                          onChange={(e) => setRegLastName(e.target.value)}
-                          placeholder={language === 'tl' ? 'Ilagay ang apelyido' : 'Enter last name'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {language === 'tl' ? 'Gitnang Pangalan: (Opsyonal)' : 'Middle name: (Optional)'}
-                        </label>
-                        <input
-                          type="text"
-                          value={regMiddleName}
-                          onChange={(e) => setRegMiddleName(e.target.value)}
-                          placeholder={language === 'tl' ? 'Ilagay ang gitnang pangalan' : 'Enter middle name'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {language === 'tl' ? 'Hulapi:' : 'Suffix:'}
-                        </label>
-                        <select
-                          value={regSuffix}
-                          onChange={(e) => setRegSuffix(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                        >
-                          <option value="">{language === 'tl' ? 'Wala' : 'None'}</option>
-                          <option value="Jr.">Jr.</option>
-                          <option value="Sr.">Sr.</option>
-                          <option value="II">II</option>
-                          <option value="III">III</option>
-                          <option value="IV">IV</option>
-                          <option value="V">V</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Birth Date */}
-                    <div className="mt-3">
-                      <label className="block text-xs font-semibold mb-1 text-slate-700">
-                        {(!regBirthMonth || !regBirthDay || !regBirthYear) && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Petsa ng Kapanganakan' : 'Birth Date'}
-                      </label>
-                      <div className="grid grid-cols-3 gap-2 max-w-sm">
-                        <select
-                          value={regBirthMonth}
-                          onChange={(e) => setRegBirthMonth(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          required
-                        >
-                          <option value="">{language === 'tl' ? 'Buwan' : 'Month'}</option>
-                          {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map(m => (
-                            <option key={m} value={m}>{m}</option>
-                          ))}
-                        </select>
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          maxLength={2}
-                          value={regBirthDay}
-                          onChange={(e) => {
-                            const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
-                            setRegBirthDay(digits);
-                          }}
-                          placeholder={language === 'tl' ? 'Araw' : 'Day'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-center"
-                          required
-                        />
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          maxLength={4}
-                          value={regBirthYear}
-                          onChange={(e) => {
-                            const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
-                            setRegBirthYear(digits);
-                          }}
-                          placeholder={language === 'tl' ? 'Taon' : 'Year'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-center"
-                          required
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* SECTION 2: ADDRESS */}
-                  <div className="pt-2 border-t border-slate-100">
-                    <h3 className="text-sm font-bold text-[#1a5f7a] mb-2.5">
-                      {language === 'tl' ? 'Tirahan / Address' : 'Address'}
-                    </h3>
-                    <div className="mb-3">
-                      <label className="block text-xs font-semibold mb-1 text-slate-700">
-                        {!regCity && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Lungsod / Bayan:' : 'City:'}
-                      </label>
-                      <select
-                        value={regCity}
-                        onChange={(e) => {
-                          setRegCity(e.target.value);
-                          if (e.target.value !== 'Others') {
-                            setRegCustomCity('');
-                          }
-                        }}
-                        className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                        required
-                      >
-                        <option value="">{language === 'tl' ? '- Pumili ng Lungsod -' : '- Select City -'}</option>
-                        <option value="Quezon City">Quezon City</option>
-                        <option value="Others">{language === 'tl' ? 'Iba Pa (Others)' : 'Others'}</option>
-                      </select>
-
-                      {/* CONDITIONAL "Specify your city:" IF OTHERS IS SELECTED */}
-                      {regCity === 'Others' && (
-                        <div className="mt-3 animate-fadeIn">
-                          <label className="block text-xs font-semibold mb-1 text-slate-700">
-                            {!regCustomCity.trim() && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Tukuyin ang iyong lungsod:' : 'Specify your city:'}
-                          </label>
-                          <input
-                            type="text"
-                            value={regCustomCity}
-                            onChange={(e) => setRegCustomCity(e.target.value)}
-                            placeholder={language === 'tl' ? 'Ilagay dito' : 'Specify here'}
-                            className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                            required
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {language === 'tl' ? 'Numero ng Bahay (Opsyonal)' : 'House No. (Optional)'}
-                        </label>
-                        <input
-                          type="text"
-                          value={regHouseNo}
-                          onChange={(e) => setRegHouseNo(e.target.value)}
-                          placeholder={language === 'tl' ? 'Ilagay ang House No.' : 'Enter House No.'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {!regStreet.trim() && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Kalye / Kalsada:' : 'Street:'}
-                        </label>
-                        <input
-                          type="text"
-                          value={regStreet}
-                          onChange={(e) => setRegStreet(e.target.value)}
-                          placeholder={language === 'tl' ? 'Ilagay ang kalye' : 'Enter Street'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {!regBarangay.trim() && <span className="text-red-500 font-bold mr-1">*</span>}Barangay:
-                        </label>
-                        <input
-                          type="text"
-                          value={regBarangay}
-                          onChange={(e) => setRegBarangay(e.target.value)}
-                          placeholder={language === 'tl' ? 'Ilagay ang barangay' : 'Input barangay'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          required
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* SECTION 3: EMPLOYMENT DETAILS */}
-                  <div className="pt-2 border-t border-slate-100">
-                    <h3 className="text-sm font-bold text-[#1a5f7a] mb-2.5">
-                      {language === 'tl' ? 'Detalye sa Trabaho' : 'Employment Details'}
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3 items-center">
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {!regWorking && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'May trabaho ka ba?' : 'Are you working?'}
-                        </label>
-                        <div className="flex items-center space-x-5 pt-1">
-                          <label className="inline-flex items-center space-x-2 text-xs text-slate-700 cursor-pointer">
-                            <input
-                              type="radio"
-                              name="working"
-                              value="yes"
-                              checked={regWorking === 'yes'}
-                              onChange={() => setRegWorking('yes')}
-                              className="text-blue-600 focus:ring-blue-500"
-                            />
-                            <span>{language === 'tl' ? 'Oo' : 'Yes'}</span>
-                          </label>
-                          <label className="inline-flex items-center space-x-2 text-xs text-slate-700 cursor-pointer">
-                            <input
-                              type="radio"
-                              name="working"
-                              value="no"
-                              checked={regWorking === 'no'}
-                              onChange={() => {
-                                setRegWorking('no');
-                                setRegOccupation('');
-                              }}
-                              className="text-blue-600 focus:ring-blue-500"
-                            />
-                            <span>{language === 'tl' ? 'Hindi' : 'No'}</span>
-                          </label>
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {language === 'tl' ? 'Trabaho / Propesyon' : 'Occupation'}
-                        </label>
-                        <input
-                          type="text"
-                          value={regWorking === 'no' ? '' : regOccupation}
-                          disabled={regWorking === 'no'}
-                          onChange={(e) => setRegOccupation(e.target.value)}
-                          placeholder={language === 'tl' ? 'Ilagay ang trabaho' : 'Enter occupation'}
-                          className={`w-full px-3 py-2 rounded-lg text-xs border transition-all ${
-                            regWorking === 'no'
-                              ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed select-none opacity-70'
-                              : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
-                          }`}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {!regSex && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Kasarian' : 'Sex'}
-                        </label>
-                        <select
-                          value={regSex}
-                          onChange={(e) => setRegSex(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          required
-                        >
-                          <option value="">{language === 'tl' ? 'Pumili ng Kasarian' : 'Select Sex'}</option>
-                          <option value="Male">{language === 'tl' ? 'Lalaki' : 'Male'}</option>
-                          <option value="Female">{language === 'tl' ? 'Babae' : 'Female'}</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {!regPhone.trim() && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Numero ng Mobile:' : 'Mobile Number:'}
-                        </label>
-                        <input
-                          type="tel"
-                          inputMode="numeric"
-                          maxLength={11}
-                          value={regPhone}
-                          onChange={(e) => {
-                            const digits = e.target.value.replace(/\D/g, '').slice(0, 11);
-                            setRegPhone(digits);
-                          }}
-                          placeholder={language === 'tl' ? 'Ilagay ang numero ng mobile' : 'Enter mobile number'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          required
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* SECTION 4: LOGIN CREDENTIALS */}
-                  <div className="pt-2 border-t border-slate-100">
-                    <h3 className="text-sm font-bold text-[#1a5f7a] mb-2.5">
-                      {language === 'tl' ? 'Kredensyal sa Pag-login' : 'Login Credentials'}
-                    </h3>
-                    <div className="mb-3">
-                      <label className="block text-xs font-semibold mb-1 text-slate-700">
-                        {!regEmail.trim() && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Email Address:' : 'Email Address:'}
-                      </label>
-                      <input
-                        type="email"
-                        value={regEmail}
-                        onChange={(e) => handleEmailChange(e.target.value)}
-                        onBlur={handleEmailBlur}
-                        placeholder={language === 'tl' ? 'Ilagay ang email address' : 'Enter email address'}
-                        className={`w-full px-3 py-2 rounded-lg text-xs border transition-colors ${
-                          emailError
-                            ? 'border-red-500 bg-red-50/40 text-red-900 placeholder:text-red-300 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500'
-                            : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500'
-                        }`}
-                        required
-                      />
-                      {emailError && (
-                        <p className="text-[11px] font-semibold text-red-600 mt-1 flex items-center space-x-1 animate-fadeIn">
-                          <AlertCircle size={13} className="flex-shrink-0 text-red-600" />
-                          <span>{emailError}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {!regPassword && <span className="text-red-500 font-bold mr-1">*</span>}Password:
-                        </label>
-                        <input
-                          type="password"
-                          value={regPassword}
-                          onFocus={() => setIsPasswordFocused(true)}
-                          onChange={(e) => setRegPassword(e.target.value)}
-                          placeholder={language === 'tl' ? 'Ilagay ang password' : 'Enter password'}
-                          className="w-full px-3 py-2 rounded-lg text-xs border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">
-                          {!regConfirmPassword && <span className="text-red-500 font-bold mr-1">*</span>}{language === 'tl' ? 'Kumpirmahin ang Password:' : 'Confirm Password:'}
-                        </label>
-                        <div className="relative">
-                          <input
-                            type="password"
-                            value={regConfirmPassword}
-                            onChange={(e) => setRegConfirmPassword(e.target.value)}
-                            placeholder={language === 'tl' ? 'Ulitin ang password' : 'Enter password confirmation'}
-                            className={`w-full px-3 py-2 rounded-lg text-xs border bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors ${
-                              regConfirmPassword.length > 0 && regConfirmPassword !== regPassword
-                                ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 pr-9'
-                                : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500/20'
-                            }`}
-                            required
-                          />
-                          {regConfirmPassword.length > 0 && regConfirmPassword !== regPassword && (
-                            <AlertCircle size={16} className="text-rose-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          )}
-                        </div>
-                        {regConfirmPassword.length > 0 && regConfirmPassword !== regPassword && (
-                          <p className="text-xs text-rose-500 mt-1 font-medium animate-fadeIn">
-                            {language === 'tl' ? 'Hindi tugma ang password.' : 'Invalid.'}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* PASSWORD REQUIREMENTS CHECKLIST */}
-                    {(isPasswordFocused || regPassword.length > 0) && (
-                      <div className="mt-3 p-4 bg-transparent dark:bg-slate-900/40 rounded-2xl border border-slate-300 dark:border-slate-700/80 text-xs shadow-sm animate-fadeIn password-requirements-card">
-                        <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 mb-2.5 password-requirements-title">
-                          {language === 'tl' ? 'Dapat naglalaman ang password ng mga sumusunod:' : 'Password must contain the following:'}
-                        </p>
-                        <div className="space-y-1.5 text-xs font-medium">
-                          {(() => {
-                            const hasLower = /[a-z]/.test(regPassword);
-                            const hasUpper = /[A-Z]/.test(regPassword);
-                            const hasNumber = /[0-9]/.test(regPassword);
-                            const hasMinLen = regPassword.length >= 8;
-
-                            return (
-                              <>
-                                <div className={`flex items-center space-x-2 ${hasLower ? 'text-teal-600 dark:text-teal-400' : 'text-red-600 dark:text-rose-400'}`}>
-                                  <span className="font-bold text-sm leading-none">{hasLower ? '✓' : '✕'}</span>
-                                  <span>
-                                    <strong className="font-bold">{language === 'tl' ? 'Maliit na titik' : 'A lowercase'}</strong>{' '}
-                                    <span className={hasLower ? 'text-teal-600 dark:text-teal-400' : 'text-red-500 dark:text-rose-400'}>{language === 'tl' ? '(lowercase)' : 'letter'}</span>
-                                  </span>
-                                </div>
-                                <div className={`flex items-center space-x-2 ${hasUpper ? 'text-teal-600 dark:text-teal-400' : 'text-red-600 dark:text-rose-400'}`}>
-                                  <span className="font-bold text-sm leading-none">{hasUpper ? '✓' : '✕'}</span>
-                                  <span>
-                                    <strong className="font-bold">{language === 'tl' ? 'Malaking titik' : 'A capital (uppercase)'}</strong>{' '}
-                                    <span className={hasUpper ? 'text-teal-600 dark:text-teal-400' : 'text-rose-400 dark:text-rose-300'}>{language === 'tl' ? '(uppercase)' : 'letter'}</span>
-                                  </span>
-                                </div>
-                                <div className={`flex items-center space-x-2 ${hasNumber ? 'text-teal-600 dark:text-teal-400' : 'text-red-600 dark:text-rose-400'}`}>
-                                  <span className="font-bold text-sm leading-none">{hasNumber ? '✓' : '✕'}</span>
-                                  <span>
-                                    <strong className="font-bold">{language === 'tl' ? 'Numero' : 'A number'}</strong>
-                                  </span>
-                                </div>
-                                <div className={`flex items-center space-x-2 ${hasMinLen ? 'text-teal-600 dark:text-teal-400' : 'text-red-600 dark:text-rose-400'}`}>
-                                  <span className="font-bold text-sm leading-none">{hasMinLen ? '✓' : '✕'}</span>
-                                  <span>
-                                    <strong className="font-bold">{language === 'tl' ? 'Hindi bababa sa 8' : 'Minimum 8'}</strong>{' '}
-                                    <span className={hasMinLen ? 'text-teal-600 dark:text-teal-400' : 'text-red-500 dark:text-rose-400'}>{language === 'tl' ? 'karakter' : 'characters'}</span>
-                                  </span>
-                                </div>
-                              </>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* SUBMIT BUTTON */}
-                  <button
-                    type="submit"
-                    disabled={isLoading || isSendingOtp}
-                    className="w-full mt-4 py-3 bg-[#0d9488] hover:bg-[#0f766e] text-white font-bold text-xs rounded-xl shadow-lg transition-all duration-200 flex items-center justify-center space-x-2 cursor-pointer"
-                  >
-                    {isSendingOtp ? <RefreshCw size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
-                    <span>{language === 'tl' ? 'Kumpletuhin ang Pagpaparehistro' : 'Complete Registration'}</span>
-                  </button>
-
-                  <div className="text-center pt-2">
-                    <span className="text-xs text-slate-500">{language === 'tl' ? 'May account na? ' : 'Already registered? '}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthMode('signin');
-                        setErrorMessage(null);
-                      }}
-                      className="text-xs font-bold text-blue-600 hover:text-blue-700 underline cursor-pointer"
+                    <label
+                      htmlFor="forgot-email"
+                      className="mb-1.5 block text-[13px] font-semibold text-[#1b2436]"
                     >
-                      {language === 'tl' ? 'Mag-sign in dito' : 'Sign In here'}
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-            ) : (
-
-              /* CASE 4: FORGOT PASSWORD FORM */
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-2 bg-amber-50 text-amber-600 border border-amber-200">
-                    <KeyRound size={20} />
-                  </div>
-                  <h2 className="text-lg font-bold text-slate-900">
-                    {language === 'tl' ? 'I-reset ang Password ng Account' : 'Reset Account Password'}
-                  </h2>
-                  <p className="text-xs mt-1 text-slate-500">
-                    {language === 'tl'
-                      ? 'Ilagay ang iyong email o citizen ID upang matanggap ang mga tagubilin sa pag-reset ng password.'
-                      : 'Enter your email or citizen ID to receive password reset instructions.'}
-                  </p>
-                </div>
-
-                <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold mb-1.5 text-slate-700">
-                      {language === 'tl' ? 'Email o Citizen ID' : 'Email or Citizen ID'}
+                      Email
                     </label>
                     <input
-                      type="text"
+                      id="forgot-email"
+                      type="email"
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder="e.g. juan@business.ph"
-                      className="w-full px-3.5 py-2.5 rounded-xl text-xs transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white"
-                      required
+                      placeholder="name@example.com"
+                      className={inputBaseCls}
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1870d5] px-5 py-3 text-[14.5px] font-bold text-white shadow-[0_8px_20px_rgba(24,112,213,0.28)] transition-all hover:bg-[#125bb0] cursor-pointer"
                   >
-                    {language === 'tl' ? 'Ipadala ang Link sa Pag-recover' : 'Send Recovery Link'}
+                    <span>{isTl ? 'Ipadala ang Recovery Link' : 'Send recovery instructions'}</span>
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                 </form>
               </div>
             )}
 
+            {/* ----------------------------------------------------------- */}
+            {/* MODE 3: 6-DIGIT OTP VERIFICATION                            */}
+            {/* ----------------------------------------------------------- */}
+            {authMode === 'otp' && (
+              <div>
+                <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf2fd] text-[#1870d5]">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <h2 className="text-[26px] font-extrabold leading-tight tracking-[-0.025em] text-[#0f2c58]">
+                  {isTl ? 'Beripikasyon ng OTP' : 'Verify your email'}
+                </h2>
+                <p className="mt-1.5 text-[13px] leading-[1.55] text-[#61708a]">
+                  {isTl
+                    ? `Ilagay ang 6-digit code na ipinadala sa ${targetEmail || 'iyong email'}.`
+                    : `Enter the 6-digit verification code sent to ${targetEmail || 'your email'}.`}
+                </p>
+
+                {devOtpCode && (
+                  <div className="mt-3 rounded-lg border border-blue-200 bg-[#eaf2fd] px-3 py-2 text-[12px] font-semibold text-[#0f2c59]">
+                    Demo OTP Code: <span className="font-mono tracking-widest">{devOtpCode}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleVerifyOtpSubmit} className="mt-5 space-y-5">
+                  <div className="grid grid-cols-6 gap-2">
+                    {otpDigits.map((digit, idx) => (
+                      <input
+                        key={idx}
+                        ref={(el) => {
+                          inputRefs.current[idx] = el;
+                        }}
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => handleDigitChange(idx, e.target.value)}
+                        onKeyDown={(e) => handleDigitKeyDown(idx, e)}
+                        onPaste={handleDigitPaste}
+                        className="h-12 w-full rounded-[8px] border border-[#d9dee7] bg-[#fbfcfe] text-center font-mono text-lg font-bold text-[#0f2c58] focus:border-[#1870d5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1870d5]/12"
+                      />
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between text-[12px] text-[#61708a]">
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" />
+                      Expires in <strong className="font-mono text-[#0f2c58]">{formatTimer(expirySeconds)}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      disabled={resendCooldown > 0 || isSendingOtp}
+                      onClick={handleResendOtp}
+                      className="inline-flex items-center gap-1 font-semibold text-[#1870d5] hover:underline disabled:opacity-50 cursor-pointer"
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${isSendingOtp ? 'animate-spin' : ''}`} />
+                      <span>{resendCooldown > 0 ? `Resend (${resendCooldown}s)` : 'Resend code'}</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isVerifyingOtp}
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1870d5] px-5 py-3 text-[14.5px] font-bold text-white shadow-[0_8px_20px_rgba(24,112,213,0.28)] transition-all hover:bg-[#125bb0] disabled:opacity-60 cursor-pointer"
+                  >
+                    <span>{isVerifyingOtp ? 'Verifying...' : 'Verify & Continue'}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* ----------------------------------------------------------- */}
+            {/* MODE 4: CITIZEN ACCOUNT REGISTRATION                        */}
+            {/* ----------------------------------------------------------- */}
+            {authMode === 'signup' && (
+              <div>
+                <h2 className="text-[26px] font-extrabold leading-tight tracking-[-0.025em] text-[#0f2c58]">
+                  {isTl ? 'Gumawa ng Citizen Account' : 'Create a Citizen account'}
+                </h2>
+                <p className="mt-1.5 text-[13px] leading-[1.55] text-[#61708a]">
+                  {isTl
+                    ? 'Mag-rehistro upang makapag-apply at masubaybayan ang iyong mga Business, Building, at Transport permits.'
+                    : 'Register to file and track Business, Building, Franchise, and Barangay permits online.'}
+                </p>
+
+                <form onSubmit={handleRegisterSubmit} className="mt-5 space-y-3.5">
+                  {/* Name Row */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        First Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={regFirstName}
+                        onChange={(e) => setRegFirstName(e.target.value)}
+                        placeholder="Juan"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Last Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={regLastName}
+                        onChange={(e) => setRegLastName(e.target.value)}
+                        placeholder="Dela Cruz"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Middle Name & Suffix */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Middle Name
+                      </label>
+                      <input
+                        type="text"
+                        value={regMiddleName}
+                        onChange={(e) => setRegMiddleName(e.target.value)}
+                        placeholder="Optional"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Suffix
+                      </label>
+                      <input
+                        type="text"
+                        value={regSuffix}
+                        onChange={(e) => setRegSuffix(e.target.value)}
+                        placeholder="Jr., Sr., III"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Birth Date */}
+                  <div>
+                    <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                      Birth Date *
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <select
+                        value={regBirthMonth}
+                        onChange={(e) => setRegBirthMonth(e.target.value)}
+                        className={inputBaseCls}
+                      >
+                        <option value="">Month</option>
+                        {MONTHS.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={2}
+                        value={regBirthDay}
+                        onChange={(e) => setRegBirthDay(e.target.value.replace(/[^0-9]/g, ''))}
+                        placeholder="Day"
+                        className={inputBaseCls}
+                      />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={regBirthYear}
+                        onChange={(e) => setRegBirthYear(e.target.value.replace(/[^0-9]/g, ''))}
+                        placeholder="Year"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Sex & Mobile */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Sex *
+                      </label>
+                      <select
+                        value={regSex}
+                        onChange={(e) => setRegSex(e.target.value)}
+                        className={inputBaseCls}
+                      >
+                        <option value="">Select Sex</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Mobile Number (11 digits) *
+                      </label>
+                      <input
+                        type="tel"
+                        maxLength={11}
+                        value={regPhone}
+                        onChange={(e) => setRegPhone(e.target.value.replace(/[^0-9]/g, ''))}
+                        placeholder="09171234567"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Address */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        City / Municipality *
+                      </label>
+                      <select
+                        value={regCity}
+                        onChange={(e) => setRegCity(e.target.value)}
+                        className={inputBaseCls}
+                      >
+                        <option value="">Select City</option>
+                        {CITIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Barangay *
+                      </label>
+                      <input
+                        type="text"
+                        value={regBarangay}
+                        onChange={(e) => setRegBarangay(e.target.value)}
+                        placeholder="Barangay"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                  </div>
+
+                  {regCity === 'Others' && (
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Specify City *
+                      </label>
+                      <input
+                        type="text"
+                        value={regCustomCity}
+                        onChange={(e) => setRegCustomCity(e.target.value)}
+                        placeholder="Enter city / municipality"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        House No.
+                      </label>
+                      <input
+                        type="text"
+                        value={regHouseNo}
+                        onChange={(e) => setRegHouseNo(e.target.value)}
+                        placeholder="Unit / Blk"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Street *
+                      </label>
+                      <input
+                        type="text"
+                        value={regStreet}
+                        onChange={(e) => setRegStreet(e.target.value)}
+                        placeholder="Street Name"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Working Status */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Currently Employed / Business Owner?
+                      </label>
+                      <select
+                        value={regWorking}
+                        onChange={(e) => setRegWorking(e.target.value)}
+                        className={inputBaseCls}
+                      >
+                        <option value="no">No</option>
+                        <option value="yes">Yes</option>
+                      </select>
+                    </div>
+                    {regWorking === 'yes' && (
+                      <div>
+                        <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                          Occupation / Business
+                        </label>
+                        <input
+                          type="text"
+                          value={regOccupation}
+                          onChange={(e) => setRegOccupation(e.target.value)}
+                          placeholder="e.g. Retail Owner"
+                          className={inputBaseCls}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Email */}
+                  <div>
+                    <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      value={regEmail}
+                      onChange={(e) => handleEmailChange(e.target.value)}
+                      onBlur={handleEmailBlur}
+                      placeholder="name@example.com"
+                      className={`${inputBaseCls} ${emailError ? 'border-rose-400' : ''}`}
+                    />
+                    {emailError && (
+                      <p className="mt-1 text-[11.5px] font-medium text-rose-600">{emailError}</p>
+                    )}
+                  </div>
+
+                  {/* Password & Confirm */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Password *
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showRegPassword ? 'text' : 'password'}
+                          value={regPassword}
+                          onChange={(e) => setRegPassword(e.target.value)}
+                          placeholder="••••••••"
+                          className={`${inputBaseCls} pr-9`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowRegPassword((p) => !p)}
+                          className="absolute inset-y-0 right-2.5 flex items-center text-[#61708a] cursor-pointer"
+                        >
+                          {showRegPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
+                        Confirm Password *
+                      </label>
+                      <input
+                        type={showRegPassword ? 'text' : 'password'}
+                        value={regConfirmPassword}
+                        onChange={(e) => setRegConfirmPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className={inputBaseCls}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Compact Password Rules */}
+                  <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-[#eef2f7] bg-[#f8fafc] px-3 py-2 text-[11px]">
+                    <span className={`inline-flex items-center gap-1 ${pwHasLen ? 'text-emerald-700 font-semibold' : 'text-[#61708a]'}`}>
+                      <Check className="h-3 w-3" /> 8+ characters
+                    </span>
+                    <span className={`inline-flex items-center gap-1 ${pwHasUpper ? 'text-emerald-700 font-semibold' : 'text-[#61708a]'}`}>
+                      <Check className="h-3 w-3" /> Uppercase letter
+                    </span>
+                    <span className={`inline-flex items-center gap-1 ${pwHasLower ? 'text-emerald-700 font-semibold' : 'text-[#61708a]'}`}>
+                      <Check className="h-3 w-3" /> Lowercase letter
+                    </span>
+                    <span className={`inline-flex items-center gap-1 ${pwHasNum ? 'text-emerald-700 font-semibold' : 'text-[#61708a]'}`}>
+                      <Check className="h-3 w-3" /> Number (0-9)
+                    </span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isSendingOtp || isLoading}
+                    className="group mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#1870d5] px-5 py-3 text-[14.5px] font-bold text-white shadow-[0_8px_20px_rgba(24,112,213,0.28)] transition-all hover:bg-[#125bb0] disabled:opacity-60 cursor-pointer"
+                  >
+                    <span>
+                      {isSendingOtp
+                        ? isTl
+                          ? 'Inirerehistro...'
+                          : 'Creating account...'
+                        : isTl
+                          ? 'Gumawa ng Account'
+                          : 'Create Account'}
+                    </span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
-
-
         </div>
-
-      </div>
-
+      </main>
     </div>
   );
 };

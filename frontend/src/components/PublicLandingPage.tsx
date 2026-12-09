@@ -1,896 +1,850 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ShieldCheck, 
-  Search, 
-  CheckCircle2, 
-  Building2, 
-  Building, 
-  Bus, 
-  Award, 
-  FileText, 
-  Lock, 
-  QrCode, 
-  ExternalLink, 
-  Sparkles, 
-  Clock, 
-  Layers, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  Check, 
-  AlertCircle, 
-  User, 
-  Eye, 
-  EyeOff, 
-  KeyRound, 
-  Send, 
-  X,
-  FileCheck,
-  Shield,
-  Briefcase,
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  ShieldCheck,
+  Building2,
+  Building,
+  Bus,
+  QrCode,
+  Sparkles,
+  FileCheck2,
   Users,
-  Compass,
-  ArrowUpRight
+  Globe,
+  ArrowRight,
+  ArrowUp,
+  ChevronRight,
+  Menu,
+  X
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { LanguageToggle } from './ui/LanguageToggle';
-import { UserRole, MOCK_USERS } from '../types';
+import { UserRole } from '../types';
+import { LEGAL_DOCUMENTS } from '../data/publicPortalData';
+import {
+  AnnouncementsView,
+  HowItWorksView,
+  LegalsDirectoryView,
+  LegalDocumentReaderView
+} from './public/PublicSubPages';
 
 interface PublicLandingPageProps {
   onNavigateToLogin?: (role?: UserRole) => void;
 }
 
+type PublicNavKey = 'home' | 'announcements' | 'how-it-works' | 'legals';
+
 export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({ onNavigateToLogin }) => {
-  const { 
-    isAuthenticated,
-    user,
-    login, 
-    quickLogin, 
-    register, 
-    isLoading 
-  } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { language, setLanguage } = useLanguage();
+  const isTl = language === 'tl';
 
-  const { theme, toggleTheme } = useTheme();
-  const { t, language } = useLanguage();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
-  // Modals state
-  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+  // Derive active page directly from the real browser URL
+  const pathname = location.pathname;
+  const isAnnouncements = pathname === '/announcements';
+  const isHowItWorks = pathname === '/how-it-works';
+  const isLegalDirectory = pathname === '/legal';
+  const isLegalReader = pathname.startsWith('/legal/') && pathname.length > '/legal/'.length;
+  const legalSlug = isLegalReader ? pathname.replace('/legal/', '').split('/')[0] : '';
 
-  // Auth Form State inside Modal
-  const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
-  const [identifier, setIdentifier] = useState<string>('citizen@govserve.ph');
-  const [password, setPassword] = useState<string>('GovServe2025!');
-  const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [selectedRolePreset, setSelectedRolePreset] = useState<UserRole>('user');
+  const activeNav: PublicNavKey = isAnnouncements
+    ? 'announcements'
+    : isHowItWorks
+      ? 'how-it-works'
+      : isLegalDirectory || isLegalReader
+        ? 'legals'
+        : 'home';
 
-  // Register Form State
-  const [regFullName, setRegFullName] = useState<string>('');
-  const [regEmail, setRegEmail] = useState<string>('');
-  const [regCitizenId, setRegCitizenId] = useState<string>('');
-  const [regPhone, setRegPhone] = useState<string>('');
-  const [regBusinessName, setRegBusinessName] = useState<string>('');
-  const [regRole, setRegRole] = useState<UserRole>('user');
-  const [regPassword, setRegPassword] = useState<string>('');
-  const [regConfirmPassword, setRegConfirmPassword] = useState<string>('');
-
-  // Messages
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  // Active Navigation State (Home, Features, How It Works)
-  const [activeNav, setActiveNav] = useState<'home' | 'features' | 'how-it-works'>('home');
-
-  // Permanently maintain dark mode appearance on public landing page
+  // Maintain crisp civic light mode & standard 16px root scale on all public pages
   useEffect(() => {
-    document.documentElement.classList.add('dark');
-    document.documentElement.style.colorScheme = 'dark';
-  }, []);
+    const root = document.documentElement;
+    const hadDark = root.classList.contains('dark');
+    const applyLightAndScale = () => {
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
+      root.style.fontSize = '16px';
+    };
+    applyLightAndScale();
+    const rafId = window.requestAnimationFrame(applyLightAndScale);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + 180;
-      const processEl = document.getElementById('process-section');
-      const featuresEl = document.getElementById('features-section');
-
-      if (processEl && scrollPos >= processEl.offsetTop) {
-        setActiveNav('how-it-works');
-      } else if (featuresEl && scrollPos >= featuresEl.offsetTop) {
-        setActiveNav('features');
-      } else {
-        setActiveNav('home');
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      root.style.fontSize = '';
+      try {
+        const saved = localStorage.getItem('govserve_theme_mode');
+        if (saved === 'dark' || (!saved && hadDark)) {
+          root.classList.add('dark');
+          root.style.colorScheme = 'dark';
+        }
+      } catch {
+        // Ignore storage errors
       }
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-
-  // Hero Animated Typing Effect
-  const taglinesEn = ['Fast, Digital & Transparent.', '100% Online & AI-Assisted.', 'Tamper-Proof & QR Certified.'];
-  const taglinesTl = ['Mabilis, Digital at Maaasahan.', '100% Online at May Tulong ng AI.', 'Protektado sa Peke at QR Certified.'];
-  const taglines = language === 'tl' ? taglinesTl : taglinesEn;
-  const [currentTaglineIndex, setCurrentTaglineIndex] = useState<number>(0);
-  const [displayedText, setDisplayedText] = useState<string>('');
-  const [isDeleting, setIsDeleting] = useState<boolean>(false);
-
+  // Scroll smoothly to top on route change
   useEffect(() => {
-    setDisplayedText('');
-    setIsDeleting(false);
-  }, [language]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pathname]);
 
-  useEffect(() => {
-    const fullText = taglines[currentTaglineIndex] || taglines[0];
-    const typingSpeed = isDeleting ? 40 : 80;
-
-    const timer = setTimeout(() => {
-      if (!isDeleting) {
-        setDisplayedText(fullText.substring(0, displayedText.length + 1));
-        if (displayedText === fullText) {
-          setTimeout(() => setIsDeleting(true), 2000);
-        }
-      } else {
-        setDisplayedText(fullText.substring(0, displayedText.length - 1));
-        if (displayedText === '') {
-          setIsDeleting(false);
-          setCurrentTaglineIndex((prev) => (prev + 1) % taglines.length);
-        }
-      }
-    }, typingSpeed);
-
-    return () => clearTimeout(timer);
-  }, [displayedText, isDeleting, currentTaglineIndex, taglines]);
-
-  // Open Auth Modal or Navigate to Full Login Page with specific initial role
-  const handleOpenAuthWithRole = (role: UserRole) => {
+  const handleGoToSignIn = (role?: UserRole) => {
+    setMobileMenuOpen(false);
     if (onNavigateToLogin) {
       onNavigateToLogin(role);
-      return;
-    }
-    setSelectedRolePreset(role);
-    const mock = MOCK_USERS[role];
-    setIdentifier(mock.email);
-    setPassword('GovServe2025!');
-    setAuthMode('signin');
-    setErrorMessage(null);
-    setAuthModalOpen(true);
-  };
-
-  // Sign In submit
-  const handleSignInSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-    setSuccessMessage(null);
-
-    if (!identifier.trim() || !password) {
-      setErrorMessage('Please enter your email and password.');
-      return;
-    }
-
-    try {
-      const result = await login({
-        identifier: identifier.trim(),
-        password,
-        rememberMe: true,
-        role: selectedRolePreset
-      }, false);
-
-      if (!result.success) {
-        setErrorMessage(result.message || 'Authentication failed. Please verify your credentials.');
-      } else {
-        setAuthModalOpen(false);
-      }
-    } catch (err: any) {
-      setErrorMessage(err?.message || 'Authentication failed. Please verify your credentials.');
+    } else {
+      navigate('/login');
     }
   };
+
+  const handleNavClick = (path: string) => {
+    setMobileMenuOpen(false);
+    if (location.pathname === path) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      navigate(path);
+    }
+  };
+
+  const handleGoToFeatures = () => {
+    setMobileMenuOpen(false);
+    if (location.pathname !== '/') {
+      navigate('/');
+      setTimeout(() => {
+        document.getElementById('features')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    } else {
+      document.getElementById('features')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const navItems: { id: PublicNavKey; path: string; label: string }[] = [
+    { id: 'home', path: '/', label: isTl ? 'Tahanan' : 'Home' },
+    { id: 'announcements', path: '/announcements', label: isTl ? 'Mga Anunsyo' : 'Announcements' },
+    { id: 'how-it-works', path: '/how-it-works', label: isTl ? 'Paano Gumagana' : 'How It Works' },
+    { id: 'legals', path: '/legal', label: isTl ? 'Legal' : 'Legals' },
+  ];
+
+  const stats = [
+    {
+      index: '01',
+      value: '100%',
+      label: isTl ? 'Digital na Proseso' : 'Digital Process',
+    },
+    {
+      index: '02',
+      value: '24/7',
+      label: isTl ? 'Akses sa Sistema' : 'System Access',
+    },
+    {
+      index: '03',
+      value: '5',
+      label: isTl ? 'Pangunahing Permit Modules' : 'Core Permit Modules',
+    },
+    {
+      index: '04',
+      value: 'Real-time',
+      label: isTl ? 'Status at Updates' : 'Updates',
+    },
+  ];
+
+  const features = [
+    {
+      index: '01',
+      title: isTl ? 'Business Permit & Paglilisensya' : 'Business Permit & Licensing',
+      description: isTl
+        ? 'Online na rehistro ng bagong negosyo, taunang renewal, BPLO clearance, at awtomatikong tax assessment.'
+        : 'Online new business registrations, annual renewals, BPLO clearance endorsements, and transparent tax assessments.',
+      icon: Building2,
+    },
+    {
+      index: '02',
+      title: isTl ? 'Aplikasyon sa Building Permit' : 'Building Permit Filing',
+      description: isTl
+        ? 'Pagsusumite ng architectural plans, structural blueprints, at teknikal na pagsusuri mula sa Office of the Building Official.'
+        : 'Digital submission of architectural plans, structural blueprints, and OBO technical evaluations in one workspace.',
+      icon: Building,
+    },
+    {
+      index: '03',
+      title: isTl ? 'Prangkisa at Transportasyon (MTOP)' : 'Franchise & Transport Permits',
+      description: isTl
+        ? 'Aplikasyon ng prangkisa ng traysikel at pampublikong sasakyan, taunang renewal, route amendment, at special trip clearance.'
+        : 'MTOP tricycle and public transport franchise applications, annual renewals, route amendments, and special trip permits.',
+      icon: Bus,
+    },
+    {
+      index: '04',
+      title: isTl ? 'Barangay Clearance Integration' : 'Barangay Clearance Integration',
+      description: isTl
+        ? 'Pinag-isang pag-file ng Barangay Business Clearance at digital na beripikasyon ng fiscal year endorsement.'
+        : 'Unified Barangay Business Clearance filing with digital endorsement routing and fiscal year verification.',
+      icon: ShieldCheck,
+    },
+    {
+      index: '05',
+      title: isTl ? 'E-Permit at QR Code Tracker' : 'E-Permit & QR Verification',
+      description: isTl
+        ? 'Subaybayan ang status ng aplikasyon nang live at i-verify ang pagiging lehitimo ng mga digital QR e-permit.'
+        : 'Track permit applications in real time and verify official tamper-proof municipal permits using QR authenticity codes.',
+      icon: QrCode,
+    },
+    {
+      index: '06',
+      title: isTl ? 'AI Document Verification' : 'AI Document Verification',
+      description: isTl
+        ? 'Awtomatikong OCR document reading, pagsusuri laban sa pekeng dokumento, at ARTA-compliant audit logs.'
+        : 'Automated OCR scanning, forensic tampering detection, and ARTA RA 11032 compliant evaluation audit trails.',
+      icon: Sparkles,
+    },
+  ];
+
+  const containerCls =
+    'mx-auto w-[calc(100%-32px)] sm:w-[min(1180px,calc(100%-40px))] 2xl:w-[min(1360px,calc(100%-64px))]';
 
   return (
-    <div className="dark min-h-screen bg-slate-950 text-slate-100 font-sans transition-colors duration-200">
-      
-      {/* ========================================================================= */}
-      {/* 1. TOP ANNOUNCEMENT BAR & NAVIGATION */}
-      {/* ========================================================================= */}
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          
-          {/* Logo & System Brand */}
-          <div 
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center space-x-3 cursor-pointer group"
+    <div
+      id="home"
+      className="govserve-public-light govserve-civic-font min-h-screen bg-[#f8fafc] text-[#1e293b] antialiased selection:bg-[#1870d5]/15 selection:text-[#0f2c59]"
+    >
+      {/* ================================================================= */}
+      {/* STICKY TOP NAVIGATION BAR (SHARED ACROSS ALL PUBLIC PAGES)        */}
+      {/* ================================================================= */}
+      <header className="sticky top-0 z-30 border-b border-[#e2e8f0] bg-white/95 backdrop-blur-md">
+        <div
+          className={`${containerCls} flex h-[71px] items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]`}
+        >
+          {/* Left: Official Seal & Brand */}
+          <button
+            type="button"
+            onClick={() => handleNavClick('/')}
+            className="flex items-center gap-3 text-left cursor-pointer group"
           >
-            <div className="w-10 h-10 rounded-xl bg-white p-0.5 shadow-md flex items-center justify-center border border-slate-200 dark:border-white/20 group-hover:scale-105 transition-transform overflow-hidden">
-              <img 
-                src="/government-logo.png" 
-                alt="Government Logo" 
-                className="w-full h-full object-contain rounded-lg"
+            <div className="h-[48px] w-[48px] shrink-0 overflow-hidden rounded-full border border-[#e2e8f0] bg-white shadow-xs transition-transform duration-200 group-hover:scale-105">
+              <img
+                src="/government-logo.png"
+                alt="GovServe Official Seal"
+                className="h-full w-full object-contain"
               />
             </div>
             <div>
-              <div className="flex items-center space-x-2">
-                <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                  GovServe
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-50 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 border border-blue-200 dark:border-blue-500/30">
-                  {t('portal_badge', 'E-Permit Portal')}
-                </span>
+              <div className="text-[16px] font-semibold leading-[21.6px] tracking-[-0.01em] text-[#1e293b]">
+                GOVSERVE
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-none mt-0.5">
-                {t('portal_subtitle', 'Unified Business & Permitting Hub')}
-              </p>
+              <div className="text-[12px] font-normal leading-[16.2px] text-[#5b6b7f]">
+                {isTl ? 'Pamamahala ng Permit at Lisensya' : 'Permits & Licensing Management'}
+              </div>
             </div>
-          </div>
+          </button>
 
-          {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center space-x-8 text-xs font-bold">
-            <button 
-              onClick={() => {
-                setActiveNav('home');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`relative py-1 transition-all duration-200 flex items-center space-x-1.5 cursor-pointer ${
-                activeNav === 'home'
-                  ? 'text-blue-600 dark:text-blue-400 font-extrabold'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-bold'
-              }`}
-            >
-              <span>{t('home', 'Home')}</span>
-              {activeNav === 'home' && (
-                <span className="absolute -bottom-1.5 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full" />
-              )}
-            </button>
-
-            <button 
-              onClick={() => {
-                setActiveNav('features');
-                const el = document.getElementById('features-section');
-                el?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className={`relative py-1 transition-all duration-200 cursor-pointer ${
-                activeNav === 'features'
-                  ? 'text-blue-600 dark:text-blue-400 font-extrabold'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-bold'
-              }`}
-            >
-              <span>{language === 'tl' ? 'Mga Tampok' : 'Features'}</span>
-              {activeNav === 'features' && (
-                <span className="absolute -bottom-1.5 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full" />
-              )}
-            </button>
-
-            <button 
-              onClick={() => {
-                setActiveNav('how-it-works');
-                const el = document.getElementById('process-section');
-                el?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className={`relative py-1 transition-all duration-200 cursor-pointer ${
-                activeNav === 'how-it-works'
-                  ? 'text-blue-600 dark:text-blue-400 font-extrabold'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-bold'
-              }`}
-            >
-              <span>{t('how_it_works', 'How It Works')}</span>
-              {activeNav === 'how-it-works' && (
-                <span className="absolute -bottom-1.5 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full" />
-              )}
-            </button>
+          {/* Center: Exact 4-Tab Pill Navigation */}
+          <nav className="hidden lg:flex items-center justify-center gap-1" aria-label="Main navigation">
+            {navItems.map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.path)}
+                  className={`rounded-full px-[13.6px] py-[8px] text-[14.4px] leading-[22px] transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#1870d5]/12 font-semibold text-[#1870d5]'
+                      : 'font-medium text-[#1e293b] hover:bg-[#1870d5]/8 hover:text-[#1870d5]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </nav>
 
-          {/* Right Controls & Sign In CTA */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
-            {/* Language Switcher Button */}
-            <LanguageToggle />
-
-
-            {/* Sign In or Dashboard Button */}
-            {isAuthenticated ? (
+          {/* Right: Language Switcher + Sign In CTA */}
+          <div className="hidden lg:flex items-center justify-end gap-2.5">
+            <div
+              className="inline-flex items-center gap-1 rounded-full border border-[#e2e8f0] bg-white px-[4px] py-[3px] shadow-[0_1px_2px_rgba(15,44,89,0.04)]"
+              role="group"
+              aria-label="Language switcher"
+            >
+              <Globe className="ml-1.5 mr-0.5 h-3.5 w-3.5 text-[#5b6b7f]" />
               <button
-                onClick={() => onNavigateToLogin?.()}
-                className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition-all cursor-pointer hover:scale-105 active:scale-95"
+                type="button"
+                onClick={() => setLanguage('en')}
+                className={`rounded-full px-[9.6px] py-[5.4px] text-[12.5px] leading-none font-semibold transition-all cursor-pointer ${
+                  language === 'en'
+                    ? 'bg-[#1870d5] text-white shadow-xs'
+                    : 'text-[#5b6b7f] hover:text-[#0f2c59]'
+                }`}
               >
-                <span>{language === 'tl' ? 'Pumunta sa Dashboard' : 'Go to Dashboard'}</span>
+                English
               </button>
-            ) : (
               <button
-                onClick={() => handleOpenAuthWithRole('user')}
-                className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/25 transition-all cursor-pointer hover:scale-105 active:scale-95"
+                type="button"
+                onClick={() => setLanguage('tl')}
+                className={`rounded-full px-[9.6px] py-[5.4px] text-[12.5px] leading-none font-semibold transition-all cursor-pointer ${
+                  language === 'tl'
+                    ? 'bg-[#1870d5] text-white shadow-xs'
+                    : 'text-[#5b6b7f] hover:text-[#0f2c59]'
+                }`}
               >
-                <span>{t('sign_in', 'Sign In')}</span>
+                Filipino
               </button>
-            )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleGoToSignIn()}
+              className="inline-flex items-center justify-center rounded-full bg-[#1870d5] px-[14px] py-[7px] text-[13.4px] leading-[16.8px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(24,112,213,0.58)] transition-all hover:bg-[#1563bb] active:scale-[0.98] cursor-pointer"
+            >
+              {isTl ? 'Mag-sign In' : 'Sign In'}
+            </button>
           </div>
+
+          {/* Mobile Hamburger */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[#e2e8f0] bg-white text-[#0f2c59] cursor-pointer"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
+
+        {/* Mobile Dropdown Navigation */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-[#e2e8f0] bg-white px-5 py-4 space-y-3 shadow-lg">
+            <div className="flex flex-col gap-1">
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.path)}
+                  className={`w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-colors cursor-pointer ${
+                    activeNav === item.id
+                      ? 'bg-[#1870d5]/12 text-[#1870d5]'
+                      : 'text-[#1e293b] hover:bg-[#f8fbff]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-[#eef2f7]">
+              <div className="inline-flex items-center gap-1 rounded-full border border-[#e2e8f0] bg-[#f8fafc] p-1">
+                <Globe className="ml-2 h-3.5 w-3.5 text-[#5b6b7f]" />
+                <button
+                  type="button"
+                  onClick={() => setLanguage('en')}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
+                    language === 'en' ? 'bg-[#1870d5] text-white' : 'text-[#5b6b7f]'
+                  }`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage('tl')}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
+                    language === 'tl' ? 'bg-[#1870d5] text-white' : 'text-[#5b6b7f]'
+                  }`}
+                >
+                  Filipino
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleGoToSignIn()}
+                className="rounded-full bg-[#1870d5] px-5 py-2 text-xs font-semibold text-white shadow-sm cursor-pointer"
+              >
+                {isTl ? 'Mag-sign In' : 'Sign In'}
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* ========================================================================= */}
-      {/* 2. HERO SECTION */}
-      {/* ========================================================================= */}
-      <section className="relative pt-16 pb-20 md:pt-24 md:pb-28 overflow-hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors">
-        {/* Subtle Background Glow Elements */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-blue-500/10 dark:bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
-        
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
+      {/* ================================================================= */}
+      {/* DYNAMIC ROUTE CONTENT                                             */}
+      {/* ================================================================= */}
+      {isAnnouncements ? (
+        <AnnouncementsView isTl={isTl} />
+      ) : isHowItWorks ? (
+        <HowItWorksView isTl={isTl} onGoToSignIn={handleGoToSignIn} />
+      ) : isLegalDirectory ? (
+        <LegalsDirectoryView isTl={isTl} />
+      ) : isLegalReader ? (
+        <LegalDocumentReaderView slug={legalSlug} isTl={isTl} />
+      ) : (
+        <>
+          {/* =============================================================== */}
+          {/* HOME: HERO SECTION + EMBEDDED 4-COLUMN STATS STRIP              */}
+          {/* =============================================================== */}
+          <section
+            className="relative overflow-hidden border-b border-[#e2e8f0]"
+            style={{
+              backgroundImage: `
+                radial-gradient(640px 440px at 78% 14%, rgba(24, 112, 213, 0.13), transparent 68%),
+                radial-gradient(500px 320px at 8% 0%, rgba(241, 196, 15, 0.08), transparent 68%),
+                linear-gradient(180deg, #f8fbff 0%, #f8fafc 100%)
+              `,
+            }}
+          >
+            {/* Subtle Editorial Blueprint Grid */}
+            <div className="landing-blueprint-grid pointer-events-none absolute inset-0 opacity-60" />
 
-          {/* Massive Headline */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
-            {language === 'tl' ? (
-              <>
-                Ang Iyong Lagusan sa mga Permit sa Negosyo,<br className="hidden sm:inline" />
-                Clearance sa Gusali at Prangkisa sa Transportasyon
-              </>
-            ) : (
-              <>
-                Your Gateway to Business Permits,<br className="hidden sm:inline" />
-                Building Clearances & Transport Franchises
-              </>
-            )}
-          </h1>
-
-          {/* Typing Animated Tagline */}
-          <div className="h-9 flex items-center justify-center">
-            <span className="text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-blue-400 font-mono tracking-tight">
-              {displayedText}
-              <span className="animate-ping font-light text-blue-500">|</span>
-            </span>
-          </div>
-
-          {/* Hero Subtitle */}
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-normal">
-            {language === 'tl'
-              ? 'Pinag-uugnay ng GovServe Unified LGU Licensing Hub ang mga negosyante sa Lungsod Quezon, mga developer, at transport operators sa BPLO, Engineering, MTFRB, at 24-Barangay regulatory clearances.'
-              : 'GovServe Unified LGU Licensing Hub bridges Quezon City business owners, developers, and transport operators with BPLO, Engineering, MTFRB, and 24-Barangay regulatory clearances.'}
-          </p>
-
-          {/* CTA Buttons Row */}
-          {isAuthenticated && (
-            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-4">
-              <button
-                onClick={() => onNavigateToLogin?.()}
-                className="px-7 py-3.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-xl shadow-blue-600/30 hover:shadow-blue-600/40 transition-all flex items-center space-x-2 cursor-pointer hover:scale-105 active:scale-95"
-              >
-                <span>
-                  {language === 'tl'
-                    ? `Pumasok sa ${user?.role === 'admin' ? 'Admin Console' : 'Citizen Dashboard'}`
-                    : `Enter ${user?.role === 'admin' ? 'Admin Console' : 'Citizen Dashboard'}`}
-                </span>
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* 3. KEY METRICS STATS BAR */}
-      {/* ========================================================================= */}
-      <section className="py-12 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            
-            <div className="space-y-1">
-              <p className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
-                24+
-              </p>
-              <p className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
-                {language === 'tl' ? 'Mga Pinag-isang Barangay Network' : 'Barangay Integrated Networks'}
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-4xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
-                ₱100M+
-              </p>
-              <p className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
-                {language === 'tl' ? 'Taunang Kita ng LGU na Naproseso' : 'Annual LGU Revenue Processed'}
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-4xl sm:text-5xl font-black text-blue-600 dark:text-blue-400 tracking-tight">
-                15,000+
-              </p>
-              <p className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
-                {language === 'tl' ? 'Aktibong Sertipikadong E-Permits' : 'Active Certified E-Permits'}
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-4xl sm:text-5xl font-black text-purple-600 dark:text-purple-400 tracking-tight">
-                100%
-              </p>
-              <p className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
-                {language === 'tl' ? 'Prosesong Digital at Kriptograpiko' : 'Digital Cryptographic Processing'}
-              </p>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* 4. COMPREHENSIVE FEATURES GRID (6 CARDS) */}
-      {/* ========================================================================= */}
-      <section id="features-section" className="py-20 bg-slate-50/70 dark:bg-slate-950 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          
-          <div className="text-center space-y-2 max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              {language === 'tl'
-                ? 'Komprehensibong mga Tampok sa Paglilisensya at Pag-isyu ng Permit sa Munisipyo'
-                : 'Comprehensive Municipal Licensing & Permitting Features'}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              {language === 'tl'
-                ? 'Idinisenyo para sa mga negosyante, kontratista ng gusali, transport operators, at mga opisyal ng LGU.'
-                : 'Designed for entrepreneurs, building contractors, transport operators, and LGU licensing officers.'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            
-            {/* Card 1: Business Permit Application */}
-            <div className="p-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 space-y-4 hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
-                <Building2 size={24} />
-              </div>
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded-md">
-                  Module 1 • BPLO
-                </span>
-                <h3 className="text-base font-black text-slate-900 dark:text-white pt-1">
-                  {language === 'tl' ? 'Aplikasyon para sa Permit sa Negosyo' : 'Business Permit Application'}
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {language === 'tl'
-                  ? 'Kumpletong portal para sa Bago at Pagpapanibago ng Permit sa Negosyo, online na pagsusumite ng rekisito, pagtatasa ng buwis sa munisipyo, at opisyal na electronic permit generation.'
-                  : 'Complete portal for New & Renewal Business Permits, online requirement submissions, municipal tax fee assessment, and official electronic permit generation.'}
-              </p>
-            </div>
-
-            {/* Card 2: Building & Construction Permits */}
-            <div className="p-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 space-y-4 hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-                <Building size={24} />
-              </div>
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded-md">
-                  Module 2 • Engineering
-                </span>
-                <h3 className="text-base font-black text-slate-900 dark:text-white pt-1">
-                  {language === 'tl' ? 'Mga Permit sa Gusali at Konstruksyon' : 'Building & Construction Permits'}
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {language === 'tl'
-                  ? 'Digital na pag-file ng permit sa gusali, architectural blueprint at CAD plan uploads, structural review audits, at pag-iskedyul ng inspeksyon sa lugar.'
-                  : 'Digital building permit filing, architectural blueprint & CAD plan uploads, structural review audits, and site inspection scheduling dispatch.'}
-              </p>
-            </div>
-
-            {/* Card 3: Franchise & Transport Permits */}
-            <div className="p-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 space-y-4 hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-                <Bus size={24} />
-              </div>
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded-md">
-                  Module 3 • MTFRB / LTO
-                </span>
-                <h3 className="text-base font-black text-slate-900 dark:text-white pt-1">
-                  {language === 'tl' ? 'Mga Permit sa Prangkisa at Transportasyon' : 'Franchise & Transport Permits'}
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {language === 'tl'
-                  ? 'Pag-file ng prangkisa para sa traysikel at PUV, beripikasyon sa ruta at yunit, pagsusuri sa kapasidad ng ruta, at pag-isyu ng clearance sa transportasyon.'
-                  : 'Tricycle and PUV franchise filing, route unit inspection verification, corridor capacity quota conflict checks, and transport clearance release.'}
-              </p>
-            </div>
-
-            {/* Card 4: Barangay Permit Integration */}
-            <div className="p-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 space-y-4 hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
-                <ShieldCheck size={24} />
-              </div>
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-600 bg-purple-50 dark:bg-purple-950 px-2 py-0.5 rounded-md">
-                  Module 4 • Barangay Grid
-                </span>
-                <h3 className="text-base font-black text-slate-900 dark:text-white pt-1">
-                  {language === 'tl' ? 'Integrasyon ng Permit sa Barangay' : 'Barangay Permit Integration'}
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {language === 'tl'
-                  ? 'Pinag-isang network ng clearance na nag-uugnay sa San Isidro, Poblacion, Batasan, at lahat ng 24 lokal na barangay para sa mabilisang clearance.'
-                  : 'Unified clearance network connecting San Isidro, Poblacion, Batasan, and all 24 local barangays for real-time clearance requests and validations.'}
-              </p>
-            </div>
-
-            {/* Card 5: E-Permit Tracker */}
-            <div className="p-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 space-y-4 hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
-                <QrCode size={24} />
-              </div>
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-600 bg-teal-50 dark:bg-teal-950 px-2 py-0.5 rounded-md">
-                  Module 5 • Verification Hub
-                </span>
-                <h3 className="text-base font-black text-slate-900 dark:text-white pt-1">
-                  {language === 'tl' ? 'E-Permit Tracker at Beripikasyon ng QR' : 'E-Permit Tracker & QR Verification'}
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {language === 'tl'
-                  ? 'Paghahanap gamit ang reference code, live na pagsubaybay sa clearance milestone, at beripikasyon ng cryptographic QR code na protektado sa peke.'
-                  : 'Public reference code lookup, live clearance milestone tracking, and tamper-proof cryptographic QR code authenticity verification.'}
-              </p>
-            </div>
-
-            {/* Card 6: AI Document & Compliance Engine */}
-            <div className="p-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 space-y-4 hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
-                <Sparkles size={24} />
-              </div>
-              <div className="space-y-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded-md">
-                  AI Core Engine
-                </span>
-                <h3 className="text-base font-black text-slate-900 dark:text-white pt-1">
-                  {language === 'tl' ? 'AI OCR at Matalinong Pag-apruba' : 'AI OCR & Intelligent Approval'}
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {language === 'tl'
-                  ? 'Awtomatikong pag-validate ng dokumento gamit ang OCR, AI zoning at regulatory compliance checks, at matalinong rekomendasyon para sa mga opisyal.'
-                  : 'Automated document OCR validation, AI zoning & regulatory compliance checks, and intelligent recommendation engine for licensing officers.'}
-              </p>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* 5. PROCESS SECTION (HOW IT WORKS - 3 STEPS) */}
-      {/* ========================================================================= */}
-      <section id="process-section" className="py-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          
-          <div className="text-center space-y-2 max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              {language === 'tl' ? 'Paano Gumagana ang GovServe Licensing System' : 'How GovServe Licensing System Works'}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              {language === 'tl'
-                ? 'Simpleng 3-hakbang na proseso para sa digital na permit at lisensya'
-                : 'Simple 3-step digital permitting and licensing process'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
-            {/* Step 1 */}
-            <div className="p-8 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-200 dark:border-slate-700/80 text-center space-y-3 relative">
-              <div className="w-10 h-10 mx-auto rounded-full bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-md">
-                1
-              </div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white">
-                {language === 'tl' ? 'Suriin ang mga Rekisito' : 'Explore & Check Requirements'}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {language === 'tl'
-                  ? 'Gamitin ang aming AI Pre-Checker upang makita ang partikular na mga rekisito at awtomatikong makalkula ang tinatayang bayarin.'
-                  : 'Run our AI Pre-Checker to find specific requirements and compute estimated municipal regulatory fees automatically.'}
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div className="p-8 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-200 dark:border-slate-700/80 text-center space-y-3 relative">
-              <div className="w-10 h-10 mx-auto rounded-full bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-md">
-                2
-              </div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white">
-                {language === 'tl' ? 'I-upload ang mga Dokumento sa Vault' : 'Upload Vault Documents'}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {language === 'tl'
-                  ? 'I-upload ang DTI, Sedula, kontrata sa upa, architectural blueprint, o OR/CR ng sasakyan nang direkta sa iyong Secure Vault.'
-                  : 'Upload DTI, Cedula, Lease contract, architectural blueprints, or vehicle OR/CR directly to your Secure Vault.'}
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div className="p-8 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-200 dark:border-slate-700/80 text-center space-y-3 relative">
-              <div className="w-10 h-10 mx-auto rounded-full bg-emerald-600 text-white font-black text-sm flex items-center justify-center shadow-md">
-                3
-              </div>
-              <h3 className="text-base font-black text-slate-900 dark:text-white">
-                {language === 'tl' ? 'Maaprubahan at Matanggap ang Permit' : 'Get Approved & Released'}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {language === 'tl'
-                  ? 'Dumaan sa awtomatikong pagsusuri, magbayad sa digital na paraan, at tanggapin ang iyong protektadong QR E-Permit.'
-                  : 'Undergo automated cross-checks, settle digital payments, and receive your tamper-proof cryptographic QR E-Permit.'}
-              </p>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* 6. PARTNER AGENCIES ROW */}
-      {/* ========================================================================= */}
-      <section className="py-12 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-center text-slate-600 dark:text-slate-300">
-            {language === 'tl' ? 'Mga Opisyal na Ahensya at Kasosyo sa Paglilisensya' : 'Official Regulatory & Licensing Partner Agencies'}
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-14 text-xs font-bold text-slate-600 dark:text-slate-300">
-            <div className="flex items-center space-x-2">
-              <ShieldCheck size={18} className="text-blue-600" />
-              <span>DTI Philippines</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Building2 size={18} className="text-teal-600" />
-              <span>BPLO Quezon City</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Building size={18} className="text-amber-500" />
-              <span>OBO Engineering</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Shield size={18} className="text-rose-500" />
-              <span>Bureau of Fire Protection (BFP)</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Bus size={18} className="text-emerald-500" />
-              <span>MTFRB & LTO</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Layers size={18} className="text-purple-500" />
-              <span>{language === 'tl' ? '24 Lokal na Barangay' : '24 Local Barangay Councils'}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* ========================================================================= */}
-      {/* 7. FOOTER */}
-      {/* ========================================================================= */}
-      <footer className="bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 py-16 text-xs border-t border-slate-200 dark:border-slate-800 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            
-            {/* Col 1: Branding */}
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white p-0.5 flex items-center justify-center overflow-hidden flex-shrink-0 border border-slate-200 dark:border-transparent">
-                  <img src="/government-logo.png" alt="Official Seal Logo" className="w-full h-full object-contain rounded" />
-                </div>
-                <span className="text-lg font-black text-slate-900 dark:text-white">GovServe</span>
-              </div>
-              <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-                {language === 'tl'
-                  ? 'Pinag-isang Sistema ng Permit sa Negosyo, Gusali, Transportasyon at Barangay para sa Pamahalaang Lungsod Quezon.'
-                  : 'Unified Business, Building, Transport & Barangay Permitting System for Quezon City Local Government.'}
-              </p>
-              <p className="text-[10px] text-slate-500 dark:text-slate-500 font-mono">
-                {language === 'tl'
-                  ? 'Sertipikadong Protektado sa Peke sa ilalim ng RA 8792.'
-                  : 'Certified Tamper-Proof under RA 8792.'}
-              </p>
-            </div>
-
-            {/* Col 2: Quick Navigation */}
-            <div className="space-y-2.5">
-              <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">
-                {language === 'tl' ? 'Mabilisang Pag-navigate' : 'Quick Navigation'}
-              </h4>
-              <ul className="space-y-1.5">
-                <li>
-                  <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-blue-600 dark:hover:text-white cursor-pointer transition-colors">
-                    {language === 'tl' ? 'Portal ng Serbisyong Pampubliko' : 'Public Services Portal'}
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => handleOpenAuthWithRole('user')} className="hover:text-blue-600 dark:hover:text-white cursor-pointer transition-colors">
-                    {language === 'tl' ? 'Login ng Mamamayan at Negosyo' : 'Citizen & Business Login'}
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => handleOpenAuthWithRole('admin')} className="hover:text-blue-600 dark:hover:text-white cursor-pointer transition-colors">
-                    {language === 'tl' ? 'Portal ng Kawani at Opisyal' : 'Staff & Officer Portal'}
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            {/* Col 3: Public Services */}
-            <div className="space-y-2.5">
-              <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">
-                {language === 'tl' ? 'Mga Serbisyong Pampubliko' : 'Public Services'}
-              </h4>
-              <ul className="space-y-1.5">
-                <li>
-                  <button onClick={() => handleOpenAuthWithRole('user')} className="hover:text-blue-600 dark:hover:text-white cursor-pointer transition-colors">
-                    {language === 'tl' ? 'AI Zoning at Pagsusuri ng Buwis' : 'AI Zoning & Tax Pre-Checker'}
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => handleOpenAuthWithRole('user')} className="hover:text-blue-600 dark:hover:text-white cursor-pointer transition-colors">
-                    {language === 'tl' ? 'Mag-iskedyul ng Inspeksyon sa Lugar' : 'Schedule Site Inspection'}
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => handleOpenAuthWithRole('user')} className="hover:text-blue-600 dark:hover:text-white cursor-pointer transition-colors">
-                    {language === 'tl' ? 'Audit sa Quota ng Prangkisa' : 'Franchise Corridor Quota Audit'}
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            {/* Col 4: Contact & Office */}
-            <div className="space-y-2.5">
-              <h4 className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">
-                {language === 'tl' ? 'Pakikipag-ugnayan at Tanggapan' : 'Contact & Office'}
-              </h4>
-              <div className="space-y-1.5 text-slate-600 dark:text-slate-400">
-                <p className="flex items-center space-x-1.5"><MapPin size={13} className="text-blue-600 dark:text-blue-400 flex-shrink-0" /> <span>Quezon City Hall Complex, Elliptical Road, QC</span></p>
-                <p className="flex items-center space-x-1.5"><Clock size={13} className="text-blue-600 dark:text-blue-400 flex-shrink-0" /> <span>{language === 'tl' ? 'Lunes-Biyernes 8:00 AM – 5:00 PM' : 'Mon-Fri 8:00 AM – 5:00 PM'}</span></p>
-                <p className="flex items-center space-x-1.5"><Phone size={13} className="text-blue-600 dark:text-blue-400 flex-shrink-0" /> <span>Hotline: (02) 8988-4242</span></p>
-                <p className="flex items-center space-x-1.5"><Mail size={13} className="text-blue-600 dark:text-blue-400 flex-shrink-0" /> <span>support@govserve.ph</span></p>
-              </div>
-            </div>
-
-          </div>
-
-          <div className="pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
-            <p>© {new Date().getFullYear()} Republic of the Philippines • City Government Licensing Office. All rights reserved.</p>
-            <div className="flex items-center space-x-4">
-              <span className="hover:text-slate-900 dark:hover:text-slate-300 cursor-pointer transition-colors">{language === 'tl' ? 'Patakaran sa Pagkapribado' : 'Privacy Policy'}</span>
-              <span>•</span>
-              <span className="hover:text-slate-900 dark:hover:text-slate-300 cursor-pointer transition-colors">{language === 'tl' ? 'Mga Tuntunin ng Serbisyo' : 'Terms of Service'}</span>
-              <span>•</span>
-              <span className="hover:text-slate-900 dark:hover:text-slate-300 cursor-pointer transition-colors">{language === 'tl' ? 'Katayuan ng Sistema (99.9% Uptime)' : 'System Status (99.9% Uptime)'}</span>
-            </div>
-          </div>
-
-        </div>
-      </footer>
-
-
-      {/* ========================================================================= */}
-      {/* 9. INTERACTIVE MODAL: AUTHENTICATION & QUICK ROLE LOGIN */}
-      {/* ========================================================================= */}
-      {authModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full p-6 sm:p-8 space-y-5 relative">
-            
-            <button
-              onClick={() => setAuthModalOpen(false)}
-              className="absolute top-6 right-6 p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <X size={18} />
-            </button>
-
-            {/* Header */}
-            <div className="text-center space-y-1">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-950/80 text-blue-600 flex items-center justify-center font-bold">
-                <ShieldCheck size={26} />
-              </div>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white">
-                {language === 'tl' ? 'Mag-sign In sa GovServe' : 'Sign In to GovServe'}
-              </h3>
-              <p className="text-xs text-slate-500">
-                {language === 'tl' ? 'I-access ang iyong mga permit, aplikasyon at clearance' : 'Access your permits, applications & clearances'}
-              </p>
-            </div>
-
-            {/* Status Messages */}
-            {errorMessage && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center space-x-2">
-                <AlertCircle size={15} />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            {successMessage && (
-              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center space-x-2">
-                <CheckCircle2 size={15} />
-                <span>{successMessage}</span>
-              </div>
-            )}
-
-            {/* Regular Sign In / Role Selection */}
-            <div className="space-y-4">
-                {/* Role Switcher Pills */}
-                <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenAuthWithRole('user')}
-                    className={`py-2 rounded-lg transition-all cursor-pointer ${
-                      selectedRolePreset === 'user'
-                        ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400'
-                    }`}
-                  >
-                    {language === 'tl' ? 'Mamamayan / Negosyo' : 'Citizen / Business'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenAuthWithRole('admin')}
-                    className={`py-2 rounded-lg transition-all cursor-pointer ${
-                      selectedRolePreset === 'admin'
-                        ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400'
-                    }`}
-                  >
-                    {language === 'tl' ? 'Opisyal ng LGU Admin' : 'LGU Admin Officer'}
-                  </button>
-                </div>
-
-                <form onSubmit={handleSignInSubmit} className="space-y-3 text-xs">
-                  <div>
-                    <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                      {language === 'tl' ? 'Email Address' : 'Email Address'}
-                    </label>
-                    <input
-                      type="text"
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      className="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
-                      placeholder="citizen@govserve.ph"
-                    />
+            <div className={`${containerCls} relative z-10 pt-12 pb-12 lg:pt-16 lg:pb-16`}>
+              <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.96fr)_minmax(400px,0.84fr)] lg:gap-[clamp(40px,6vw,96px)]">
+                {/* Hero Left Column */}
+                <div className="animate-landing-card-in">
+                  {/* Eyebrow Pill */}
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#1870d5]/20 bg-white/75 px-[14px] py-[10px] backdrop-blur-sm shadow-[0_2px_10px_-4px_rgba(15,44,89,0.08)]">
+                    <ShieldCheck className="h-4 w-4 text-[#1870d5]" />
+                    <span className="text-[11.5px] leading-none font-extrabold uppercase tracking-[0.13em] text-[#0f2c59]">
+                      {isTl ? 'PAMAMAHALA NG PERMIT AT LISENSYA' : 'GOVERNMENT PERMITS & LICENSING'}
+                    </span>
                   </div>
 
-                  <div>
-                    <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                      {language === 'tl' ? 'Password' : 'Password'}
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="w-full p-3 pr-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
-                        placeholder="••••••••"
-                      />
+                  {/* Display H1 */}
+                  <h1 className="mt-6 max-w-[13ch] text-[clamp(48px,5.8vw,84px)] font-extrabold leading-[1.02] tracking-[-0.055em] text-[#0f2c59]">
+                    {isTl ? (
+                      <>
+                        Permit at Lisensya,
+                        <span className="block text-[#1870d5]">mabilis at simple.</span>
+                      </>
+                    ) : (
+                      <>
+                        Permits &amp; Licensing,
+                        <span className="block text-[#1870d5]">beautifully simple.</span>
+                      </>
+                    )}
+                  </h1>
+
+                  {/* Subheadline */}
+                  <p className="mt-6 max-w-[54ch] text-[17.5px] leading-[1.7] text-[#5b6b7f]">
+                    {isTl
+                      ? 'Pabilisin ang rehistro at renewal ng Business Permit, aplikasyon sa Building Permit, prangkisa ng transportasyon (MTOP), at Barangay Clearance sa iisang digital na plataporma.'
+                      : 'Streamline Business Permit registrations and renewals, Building Permit filings, Franchise & Transport clearances, and Barangay clearances all in one unified digital platform.'}
+                  </p>
+
+                  {/* Primary CTA */}
+                  <div className="mt-7 flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => handleGoToSignIn()}
+                      className="group inline-flex items-center gap-2.5 rounded-full bg-[#1870d5] px-[27px] py-[13.5px] text-[16px] leading-[20px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(24,112,213,0.68)] transition-all hover:bg-[#1563bb] hover:shadow-[0_18px_36px_-12px_rgba(24,112,213,0.78)] active:scale-[0.98] cursor-pointer"
+                    >
+                      <span>{isTl ? 'Mag-sign In' : 'Sign In'}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Hero Right Column: 3D Tilted Showcase Card + 2 Floating Badges */}
+                <div className="relative mx-auto flex w-full max-w-[560px] items-center justify-center py-10 lg:min-h-[460px] [perspective:1100px]">
+                  <div
+                    className="animate-landing-orb pointer-events-none absolute top-[6%] right-[2%] h-[350px] w-[350px] rounded-full blur-[1.5px]"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 35% 35%, rgba(210, 228, 252, 0.92) 0%, rgba(190, 215, 248, 0.78) 65%, rgba(180, 208, 246, 0.55) 100%)',
+                    }}
+                  />
+
+                  <div className="pointer-events-none absolute bottom-[6%] left-[4%] h-28 w-28 rounded-full border-[14px] border-[#dbe7f7]/90" />
+
+                  <div className="animate-landing-card-tilt relative z-10 w-[min(412px,86%)] rounded-[20px] border border-white bg-white/95 p-[19px] backdrop-blur-[18px] shadow-[0_32px_80px_-24px_rgba(15,44,89,0.38),0_0_0_8px_rgba(214,226,244,0.75)]">
+                    <div className="flex items-center justify-between text-[11.5px] leading-[18.4px]">
+                      <span className="font-bold text-[#067647]">
+                        {isTl ? '24/7 Akses sa Sistema' : '24/7 System Access'}
+                      </span>
+                      <span className="font-mono text-[10.5px] font-semibold tracking-wider text-[#7a8595]">
+                        GOVSERVE / BPLO
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf2fd] text-[#1870d5]">
+                        <FileCheck2 className="h-[18px] w-[18px]" />
+                      </div>
+                      <div>
+                        <p className="text-[11.8px] font-medium text-[#5b6b7f]">
+                          {isTl ? 'Ang iyong online na permitting desk' : 'Your municipal permitting desk, online'}
+                        </p>
+                        <h2 className="text-[16.8px] leading-[21.8px] font-bold tracking-[-0.015em] text-[#0f2c59]">
+                          {isTl ? 'Ano ang nais mong gawin?' : 'What would you like to do?'}
+                        </h2>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 space-y-2">
                       <button
                         type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-3 text-slate-400 cursor-pointer"
+                        onClick={() => handleGoToSignIn('user')}
+                        className="group flex w-full items-center justify-between rounded-[14px] border border-[#eef2f7] bg-[#f8fbff] px-[11.2px] py-[11px] text-left transition-all hover:border-[#1870d5]/25 hover:bg-[#eef5ff] cursor-pointer"
                       >
-                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono text-[11px] font-bold text-[#1870d5]">01</span>
+                          <span className="text-[13.4px] leading-[21.4px] font-semibold text-[#0f2c59]">
+                            {isTl ? 'Mag-apply ng permit o lisensya' : 'Apply for a permit or license'}
+                          </span>
+                        </div>
+                        <ArrowRight className="h-4 w-4 text-[#1870d5] transition-transform duration-200 group-hover:translate-x-1" />
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => navigate('/track')}
+                        className="group flex w-full items-center justify-between rounded-[14px] border border-[#eef2f7] bg-[#f8fbff] px-[11.2px] py-[11px] text-left transition-all hover:border-[#1870d5]/25 hover:bg-[#eef5ff] cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono text-[11px] font-bold text-[#1870d5]">02</span>
+                          <span className="text-[13.4px] leading-[21.4px] font-semibold text-[#0f2c59]">
+                            {isTl ? 'Subaybayan ang aplikasyon at QR' : 'Track application & QR permit'}
+                          </span>
+                        </div>
+                        <ArrowRight className="h-4 w-4 text-[#1870d5] transition-transform duration-200 group-hover:translate-x-1" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleNavClick('/how-it-works')}
+                        className="group flex w-full items-center justify-between rounded-[14px] border border-[#eef2f7] bg-[#f8fbff] px-[11.2px] py-[11px] text-left transition-all hover:border-[#1870d5]/25 hover:bg-[#eef5ff] cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="font-mono text-[11px] font-bold text-[#1870d5]">03</span>
+                          <span className="text-[13.4px] leading-[21.4px] font-semibold text-[#0f2c59]">
+                            {isTl ? 'Tingnan ang mga kinakailangan' : 'Check eligibility & requirements'}
+                          </span>
+                        </div>
+                        <ArrowRight className="h-4 w-4 text-[#1870d5] transition-transform duration-200 group-hover:translate-x-1" />
+                      </button>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-[#eef2f7] pt-3">
+                      <span className="text-[11px] font-medium text-[#7a8595]">
+                        {isTl ? '100% Digital na Proseso · Live Updates' : '100% Digital Process · Real-time Updates'}
+                      </span>
+                      <div className="h-7 w-7 rounded-full border border-[#f1c40f]/70 bg-white p-0.5 shadow-xs">
+                        <img
+                          src="/government-logo.png"
+                          alt="GovServe Seal"
+                          className="h-full w-full rounded-full object-contain"
+                        />
+                      </div>
                     </div>
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center space-x-1.5 mt-2"
-                  >
-                    <span>
-                      {language === 'tl'
-                        ? `Mag-sign In sa ${selectedRolePreset === 'admin' ? 'Admin Portal' : 'Citizen Hub'}`
-                        : `Sign In to ${selectedRolePreset === 'admin' ? 'Admin Portal' : 'Citizen Hub'}`}
-                    </span>
-                  </button>
-                </form>
+                  {/* Floating Badge 1: Top-Right */}
+                  <div className="animate-landing-float absolute top-[10%] right-0 z-20 flex items-center gap-2.5 rounded-[14px] border border-white/90 bg-white/95 px-[12.8px] py-[11.2px] backdrop-blur-md shadow-[0_18px_40px_-14px_rgba(15,44,89,0.22)]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eaf2fd] text-[#1870d5]">
+                      <QrCode className="h-4 w-4" />
+                    </div>
+                    <div className="leading-tight">
+                      <p className="text-[12.5px] font-bold text-[#0f2c59]">E-Permit &amp; QR Tracking</p>
+                      <p className="mt-0.5 text-[10.9px] text-[#5b6b7f]">
+                        {isTl ? 'Live status at release updates' : 'Permit status & release updates'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Floating Badge 2: Bottom-Left */}
+                  <div className="animate-landing-float-reverse absolute bottom-[8%] left-0 z-20 flex items-center gap-2.5 rounded-[14px] border border-white/90 bg-white/95 px-[12.8px] py-[11.2px] backdrop-blur-md shadow-[0_18px_40px_-14px_rgba(15,44,89,0.22)]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fdf6d9] text-[#8a6a08]">
+                      <Users className="h-4 w-4" />
+                    </div>
+                    <div className="leading-tight">
+                      <p className="text-[12.5px] font-bold text-[#0f2c59]">
+                        {isTl ? 'Portal ng Mamamayan' : 'Citizen Portal'}
+                      </p>
+                      <p className="mt-0.5 text-[10.9px] text-[#5b6b7f]">
+                        {isTl ? 'Personal na dashboard' : 'Personal dashboard'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-          </div>
-        </div>
+              {/* Embedded 4-Column Stats Strip */}
+              <div className="mt-14 border-t border-[#e2e8f0] pt-8 lg:mt-20">
+                <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#e2e8f0]">
+                  {stats.map((stat, idx) => (
+                    <div
+                      key={stat.index}
+                      className={`py-4 md:py-1 ${idx === 0 ? 'md:pr-6' : 'md:px-6'}`}
+                    >
+                      <div className="font-mono text-[11px] font-bold text-[#1870d5]">
+                        {stat.index}
+                      </div>
+                      <div className="mt-1 text-[23px] font-extrabold tracking-[-0.02em] text-[#0f2c59]">
+                        {stat.value}
+                      </div>
+                      <div className="mt-0.5 text-[12px] font-medium text-[#5b6b7f]">
+                        {stat.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* =============================================================== */}
+          {/* HOME: FEATURES SECTION (6-CARD HAIRLINE GRID)                   */}
+          {/* =============================================================== */}
+          <section id="features" className="bg-white py-20 lg:py-24">
+            <div className={containerCls}>
+              <div className="max-w-2xl">
+                <p className="text-[11.5px] font-extrabold uppercase tracking-[0.14em] text-[#0f2c59]">
+                  {isTl ? 'MGA SERBISYO' : 'FEATURES'}
+                </p>
+                <h2 className="mt-3 text-[clamp(32px,3.8vw,48px)] font-bold leading-[1.12] tracking-[-0.03em] text-[#0f2c59]">
+                  {isTl
+                    ? 'Kumpletong Sistema ng Permits & Licensing'
+                    : 'Complete Permits & Licensing Management Suite'}
+                </h2>
+                <p className="mt-3.5 text-[15.5px] leading-[1.65] text-[#5b6b7f]">
+                  {isTl
+                    ? 'Lahat ng kailangan mo upang mag-apply, magpa-verify, at sumubaybay sa mga municipal permit at lisensya ng negosyo.'
+                    : 'Everything you need to apply for, verify, and track local government permits, business licenses, and regulatory clearances.'}
+                </p>
+              </div>
+
+              <div className="mt-12 overflow-hidden rounded-[18px] border border-[#e2e8f0] bg-[#e2e8f0] grid grid-cols-1 gap-px md:grid-cols-2 lg:grid-cols-3">
+                {features.map((feat) => {
+                  const IconComp = feat.icon;
+                  return (
+                    <div
+                      key={feat.index}
+                      className="group flex min-h-[244px] flex-col justify-between bg-white p-7 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#fbfdff]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[12px] font-bold text-[#1870d5]">
+                            {feat.index}
+                          </span>
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1870d5]/12 text-[#1870d5] transition-colors group-hover:bg-[#1870d5] group-hover:text-white">
+                            <IconComp className="h-5 w-5" />
+                          </div>
+                        </div>
+
+                        <h3 className="mt-7 text-[19px] font-bold tracking-[-0.015em] text-[#0f2c59]">
+                          {feat.title}
+                        </h3>
+                        <p className="mt-2.5 text-[14.2px] leading-[1.65] text-[#5b6b7f]">
+                          {feat.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-6 h-[2px] w-12 rounded-full bg-gradient-to-r from-[#1870d5] to-[#f1c40f] transition-all duration-300 group-hover:w-20" />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* =============================================================== */}
+          {/* HOME: CITIZEN PORTAL CTA BANNER                                 */}
+          {/* =============================================================== */}
+          <section className="bg-white pb-20">
+            <div className={containerCls}>
+              <div
+                className="flex flex-col items-start justify-between gap-8 rounded-[18px] p-8 sm:p-12 lg:flex-row lg:items-center lg:p-14 shadow-[0_28px_70px_-34px_rgba(15,44,89,0.65)]"
+                style={{
+                  backgroundImage: 'linear-gradient(120deg, #0d2b58, #17447e 58%, #2469ad)',
+                }}
+              >
+                <div className="max-w-2xl">
+                  <p className="text-[11.5px] font-extrabold uppercase tracking-[0.15em] text-[#a9c9ef]">
+                    {isTl ? 'PORTAL NG MAMAMAYAN' : 'CITIZEN PORTAL'}
+                  </p>
+                  <h2 className="mt-3 text-[clamp(26px,3.2vw,42px)] font-bold leading-[1.15] tracking-[-0.025em] text-white">
+                    {isTl
+                      ? 'Personal na permitting dashboard para sa bawat mamamayan at negosyante.'
+                      : 'A personal permitting dashboard for every citizen and business owner.'}
+                  </h2>
+                  <p className="mt-3.5 text-[15px] leading-[1.65] text-[#cfe0f6]">
+                    {isTl
+                      ? 'Pamahalaan ang lahat ng iyong permit applications, subaybayan ang mga renewal, at i-download ang QR-verified e-permits kahit kailan.'
+                      : 'Manage all your permit filings, monitor evaluation milestones, and access official QR-verified e-permits anytime, anywhere.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleGoToSignIn()}
+                  className="group inline-flex shrink-0 items-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-[15px] font-bold text-[#0f2c59] shadow-lg transition-all hover:bg-[#eef5ff] active:scale-[0.98] cursor-pointer"
+                >
+                  <span>{isTl ? 'Mag-sign In' : 'Sign In'}</span>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </button>
+              </div>
+            </div>
+          </section>
+        </>
       )}
 
+      {/* ================================================================= */}
+      {/* EDITORIAL FOOTER (SHARED ACROSS ALL PUBLIC PAGES)                 */}
+      {/* ================================================================= */}
+      <footer className="relative overflow-hidden bg-white pt-16 pb-12">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#f1c40f]/90 via-[#1870d5] to-[#f1c40f]/90" />
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-32"
+          style={{
+            background:
+              'radial-gradient(900px 120px at 50% 0%, rgba(24, 112, 213, 0.14), transparent)',
+          }}
+        />
+
+        <div className={`${containerCls} relative z-10`}>
+          {/* Footer Brand Header Row */}
+          <div className="flex flex-col gap-5 border-b border-[#e2e8f0] pb-10 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="h-[54px] w-[54px] shrink-0 rounded-full border-2 border-[#f1c40f]/75 bg-white p-0.5 shadow-[0_0_24px_rgba(241,196,15,0.28)]">
+                <img
+                  src="/government-logo.png"
+                  alt="GovServe Seal"
+                  className="h-full w-full rounded-full object-contain"
+                />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="text-[19px] font-extrabold tracking-[-0.02em] text-[#0f2c59]">
+                    GOVSERVE
+                  </span>
+                  <span className="rounded-full border border-[#f6e6a6] bg-[#fdf6d9] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#8a6a08]">
+                    PERMITS &amp; LICENSING MANAGEMENT
+                  </span>
+                </div>
+                <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-[#5b6b7f]">
+                  {isTl
+                    ? 'Opisyal na digital na plataporma ng Lokal na Pamahalaan para sa mabilis, malinaw, at ligtas na pagproseso ng mga permit at lisensya.'
+                    : 'Unified local government digital platform delivering fast, transparent, and tamper-proof business, building, transport, and barangay permitting.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Column Link Directory */}
+          <div className="grid grid-cols-1 gap-10 py-10 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Column 1: Features */}
+            <div>
+              <h4 className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0f2c59]">
+                {isTl ? 'MGA SERBISYO' : 'FEATURES'}
+              </h4>
+              <ul className="mt-4 space-y-2.5">
+                {features.map((feat) => (
+                  <li key={feat.index}>
+                    <button
+                      type="button"
+                      onClick={handleGoToFeatures}
+                      className="group inline-flex items-center gap-1.5 text-[13.5px] text-[#5b6b7f] transition-colors hover:text-[#1870d5] cursor-pointer"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5 text-[#1870d5]/70 transition-transform group-hover:translate-x-0.5" />
+                      <span>{feat.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 2: System Access */}
+            <div>
+              <h4 className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0f2c59]">
+                {isTl ? 'AKSES SA SISTEMA' : 'SYSTEM ACCESS'}
+              </h4>
+              <ul className="mt-4 space-y-2.5">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleGoToSignIn()}
+                    className="group inline-flex items-center gap-1.5 text-[13.5px] text-[#5b6b7f] transition-colors hover:text-[#1870d5] cursor-pointer"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5 text-[#1870d5]/70 transition-transform group-hover:translate-x-0.5" />
+                    <span>{isTl ? 'Mag-sign In' : 'Sign In'}</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick('/how-it-works')}
+                    className="group inline-flex items-center gap-1.5 text-[13.5px] text-[#5b6b7f] transition-colors hover:text-[#1870d5] cursor-pointer"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5 text-[#1870d5]/70 transition-transform group-hover:translate-x-0.5" />
+                    <span>{isTl ? 'Paano Gumagana' : 'How It Works'}</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick('/announcements')}
+                    className="group inline-flex items-center gap-1.5 text-[13.5px] text-[#5b6b7f] transition-colors hover:text-[#1870d5] cursor-pointer"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5 text-[#1870d5]/70 transition-transform group-hover:translate-x-0.5" />
+                    <span>{isTl ? 'Mga Anunsyo' : 'Announcements'}</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/track')}
+                    className="group inline-flex items-center gap-1.5 text-[13.5px] text-[#5b6b7f] transition-colors hover:text-[#1870d5] cursor-pointer"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5 text-[#1870d5]/70 transition-transform group-hover:translate-x-0.5" />
+                    <span>{isTl ? 'E-Permit & QR Tracker' : 'Public E-Permit Tracker'}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: Legals (Direct URL Links to All 6 Docs + Directory) */}
+            <div>
+              <h4 className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0f2c59]">
+                {isTl ? 'MGA LEGAL NA DOKUMENTO' : 'LEGALS'}
+              </h4>
+              <ul className="mt-4 space-y-2.5">
+                {LEGAL_DOCUMENTS.map((doc) => (
+                  <li key={doc.slug}>
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick(`/legal/${doc.slug}`)}
+                      className="group inline-flex items-center gap-1.5 text-left text-[13.5px] text-[#5b6b7f] transition-colors hover:text-[#1870d5] cursor-pointer"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#1870d5]/70 transition-transform group-hover:translate-x-0.5" />
+                      <span>{isTl ? doc.titleTl : doc.titleEn}</span>
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick('/legal')}
+                    className="group inline-flex items-center gap-1.5 text-left text-[13.5px] font-semibold text-[#1870d5] transition-colors hover:text-[#1563bb] cursor-pointer"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                    <span>{isTl ? 'Lahat ng legal na dokumento' : 'All legal documents'}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="flex flex-col items-center justify-between gap-4 border-t border-[#eef2f7] pt-6 sm:flex-row">
+            <p className="text-[12.5px] font-medium text-[#7a8595]">
+              © 2026 GOVSERVE. {isTl ? 'Lahat ng karapatan ay nakalaan.' : 'All rights reserved.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-4 py-1.5 text-[12px] font-semibold text-[#0f2c59] transition-colors hover:border-[#1870d5]/40 hover:bg-[#eaf2fd] hover:text-[#1870d5] cursor-pointer"
+            >
+              <span>{isTl ? 'Bumalik sa itaas' : 'Back to top'}</span>
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

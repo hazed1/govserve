@@ -373,3 +373,181 @@ html:not(.dark) .glass-card {
 .dark .password-requirements-title {
   color: #f1f5f9 !important;
 }
+
+/* ==========================================================================
+   GOVSERVE EDITORIAL CIVIC LANDING & SPLIT LOGIN ANIMATIONS
+   ========================================================================== */
+.govserve-civic-font {
+  font-family: 'Segoe UI', 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.landing-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 44, 89, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 44, 89, 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.85) 35%, rgba(0, 0, 0, 0.85) 75%, rgba(0, 0, 0, 0.15) 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.85) 35%, rgba(0, 0, 0, 0.85) 75%, rgba(0, 0, 0, 0.15) 100%);
+}
+
+@keyframes landingFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes landingFloatReverse {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes landingOrb {
+  0%, 100% {
+    transform: scale(1) translate(0px, 0px);
+  }
+  50% {
+    transform: scale(1.04) translate(-10px, 8px);
+  }
+}
+
+@keyframes landingCardTiltIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) rotate(2deg);
+  }
+}
+
+@keyframes landingCardIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.animate-landing-float {
+  animation: landingFloat 5.5s ease-in-out infinite;
+}
+
+.animate-landing-float-reverse {
+  animation: landingFloatReverse 6.2s ease-in-out infinite;
+}
+
+.animate-landing-orb {
+  animation: landingOrb 9s ease-in-out infinite;
+}
+
+.animate-landing-card-tilt {
+  animation: landingCardTiltIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-landing-card-in {
+  animation: landingCardIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ==========================================================================
+   PUBLIC PORTAL LIGHT-MODE ISOLATION (IMMUNE TO .dark GLOBAL OVERRIDES)
+   ========================================================================== */
+.dark .govserve-public-light {
+  color-scheme: light !important;
+  color: #1e293b;
+}
+
+.dark .govserve-public-light main {
+  background-color: #f9fafc !important;
+}
+
+.dark .govserve-public-light .bg-white,
+.dark .govserve-public-light .bg-white\/95,
+.dark .govserve-public-light .bg-white\/90,
+.dark .govserve-public-light .bg-white\/85,
+.dark .govserve-public-light .bg-white\/80 {
+  background-color: #ffffff !important;
+}
+
+.dark .govserve-public-light .bg-slate-50 {
+  background-color: #f8fafc !important;
+}
+
+.dark .govserve-public-light .bg-emerald-50 {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #a7f3d0 !important;
+}
+
+.dark .govserve-public-light .bg-amber-50 {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+
+.dark .govserve-public-light .bg-blue-50 {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+
+.dark .govserve-public-light .bg-rose-50 {
+  background-color: #fff1f2 !important;
+  color: #be123c !important;
+  border-color: #fecdd3 !important;
+}
+
+.dark .govserve-public-light input[type="text"],
+.dark .govserve-public-light input[type="email"],
+.dark .govserve-public-light input[type="password"],
+.dark .govserve-public-light input[type="number"],
+.dark .govserve-public-light input[type="date"],
+.dark .govserve-public-light input[type="tel"],
+.dark .govserve-public-light select,
+.dark .govserve-public-light textarea {
+  background-color: #fbfcfe !important;
+  color: #1b2436 !important;
+  border-color: #d9dee7 !important;
+}
+
+.dark .govserve-public-light input[type="text"]:focus,
+.dark .govserve-public-light input[type="email"]:focus,
+.dark .govserve-public-light input[type="password"]:focus,
+.dark .govserve-public-light input[type="number"]:focus,
+.dark .govserve-public-light input[type="date"]:focus,
+.dark .govserve-public-light input[type="tel"]:focus,
+.dark .govserve-public-light select:focus,
+.dark .govserve-public-light textarea:focus {
+  background-color: #ffffff !important;
+  border-color: #1870d5 !important;
+}
+
+.dark .govserve-public-light input::placeholder,
+.dark .govserve-public-light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+.dark .govserve-public-light select option {
+  background-color: #ffffff !important;
+  color: #1b2436 !important;
+}
+
+.dark .govserve-public-light .shadow-xs,
+.dark .govserve-public-light .shadow-sm,
+.dark .govserve-public-light .shadow,
+.dark .govserve-public-light .shadow-md,
+.dark .govserve-public-light .shadow-lg,
+.dark .govserve-public-light .shadow-xl,
+.dark .govserve-public-light .shadow-2xl {
+  box-shadow: 0 8px 24px -12px rgba(15, 44, 89, 0.14) !important;
+}

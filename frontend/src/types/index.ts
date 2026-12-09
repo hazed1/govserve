@@ -8,6 +8,10 @@ export type TabType =
   | 'AI Audit Trail & Decision Logs'
   | 'AI Compliance & Performance Analytics'
   | 'Customizable AI Rules & Thresholds'
+  // Admin Permitting Portals
+  | 'Admin Business Permit Portal'
+  | 'Admin Building Permit Portal'
+  | 'Admin Profile'
   // 1. Business Permit Application Module
   | 'Business Permit Application'
   | 'Business Registration (New / Renewal)'

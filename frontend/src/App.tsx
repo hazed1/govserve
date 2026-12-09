@@ -39,6 +39,9 @@ import { AIRiskFraudDetection } from './components/admin/ai-governance/AIRiskFra
 import { AIAuditDecisionLogs } from './components/admin/ai-governance/AIAuditDecisionLogs';
 import { AIComplianceAnalytics } from './components/admin/ai-governance/AIComplianceAnalytics';
 import { AIRulesThresholdConfig } from './components/admin/ai-governance/AIRulesThresholdConfig';
+import { AdminBuildingPermitPortal } from './components/admin/building-permit/AdminBuildingPermitPortal';
+import { AdminBusinessPermitPortal } from './components/admin/business-permit/AdminBusinessPermitPortal';
+import { AdminProfilePage } from './components/admin/profile/AdminProfilePage';
 import { 
   fetchApplications, 
   fetchApplicationStats, 
@@ -94,6 +97,9 @@ const TAB_TO_PATH: Partial<Record<TabType, string>> = {
   'AI Audit Trail & Decision Logs': '/admin/ai/audit-logs',
   'AI Compliance & Performance Analytics': '/admin/ai/analytics',
   'Customizable AI Rules & Thresholds': '/admin/ai/rules',
+  'Admin Business Permit Portal': '/admin/business-permits',
+  'Admin Building Permit Portal': '/admin/building-permits',
+  'Admin Profile': '/admin/profile',
   'Intelligent Approval Recommendation': '/admin/approvals',
   'AI Document Verification': '/admin/verifications',
 
@@ -186,6 +192,12 @@ function GovServePortal() {
       setActiveTab('AI Compliance & Performance Analytics');
     } else if (path.startsWith('/admin/ai/rules')) {
       setActiveTab('Customizable AI Rules & Thresholds');
+    } else if (path.startsWith('/admin/business-permits')) {
+      setActiveTab('Admin Business Permit Portal');
+    } else if (path.startsWith('/admin/building-permits')) {
+      setActiveTab('Admin Building Permit Portal');
+    } else if (path.startsWith('/admin/profile')) {
+      setActiveTab('Admin Profile');
     } else if (path.startsWith('/admin/approvals')) {
       setActiveTab('Intelligent Approval Recommendation');
     } else if (path.startsWith('/admin/verifications')) {
@@ -199,9 +211,18 @@ function GovServePortal() {
     }
   }, [location.pathname, isAuthenticated, user?.role, navigate]);
 
-  // Reset / Redirect on logout
+  // Reset / Redirect on logout (whitelist all public portal pages & direct links)
   useEffect(() => {
-    if (!isAuthenticated && location.pathname !== '/' && location.pathname !== '/login' && location.pathname !== '/track') {
+    const p = location.pathname;
+    const isPublicRoute =
+      p === '/' ||
+      p === '/login' ||
+      p === '/track' ||
+      p === '/announcements' ||
+      p === '/how-it-works' ||
+      p === '/legal' ||
+      p.startsWith('/legal/');
+    if (!isAuthenticated && !isPublicRoute) {
       navigate('/login', { replace: true });
     }
   }, [isAuthenticated, location.pathname, navigate]);
@@ -228,6 +249,9 @@ function GovServePortal() {
     'Permit Approval & Release': 'E-Permit Tracker',
 
     'Building Permit Reviews': 'Building Permit Filing',
+    'Admin Business Permit Portal': 'Business Registration (New / Renewal)',
+    'Admin Building Permit Portal': 'Building Permit Filing',
+    'Admin Profile': 'E-Permit Portal',
     'Automated Document Verification (OCR)': 'Building Permit Filing',
     'Route & Unit Inspection Audit': 'Franchise & Transport Permits',
     'Franchise Permit Review': 'Franchise & Transport Permits',
@@ -280,8 +304,8 @@ function GovServePortal() {
     },
     { 
       id: 'BC-2025-00125', 
-      applicant: '2-Storey House', 
-      businessName: 'Engr. D. Ramos (Owner)',
+      applicant: 'Engr. D. Ramos', 
+      businessName: '2-Storey House',
       type: 'Building Permit', 
       category: 'building',
       status: 'For Inspection', 
@@ -786,6 +810,25 @@ function GovServePortal() {
 
       case 'Customizable AI Rules & Thresholds':
         return <AIRulesThresholdConfig />;
+
+      case 'Admin Business Permit Portal':
+        return (
+          <AdminBusinessPermitPortal
+            applications={applications}
+            onApproveApplication={handleApproveApplication}
+          />
+        );
+
+      case 'Admin Building Permit Portal':
+        return (
+          <AdminBuildingPermitPortal
+            applications={applications}
+            onApproveApplication={handleApproveApplication}
+          />
+        );
+
+      case 'Admin Profile':
+        return <AdminProfilePage />;
 
       case 'Requirements Submission':
         return (
