@@ -11,6 +11,7 @@ export type TabType =
   // Admin Permitting Portals
   | 'Admin Business Permit Portal'
   | 'Admin Building Permit Portal'
+  | 'Admin Transport Permit Portal'
   | 'Admin Profile'
   // 1. Business Permit Application Module
   | 'Business Permit Application'

@@ -205,6 +205,9 @@ export const Header: React.FC<HeaderProps> = ({
     if (tab === 'Admin Building Permit Portal') {
       return language === 'tl' ? 'Portal ng Building Permit at Konstruksyon' : 'Building Permit & Construction Portal';
     }
+    if (tab === 'Admin Transport Permit Portal') {
+      return language === 'tl' ? 'Portal ng Prangkisa at Transportasyon' : 'Franchise & Transport Permits Portal';
+    }
     if (tab === 'Admin Profile') {
       return language === 'tl' ? 'Profile ng Admin' : 'Admin Profile';
     }

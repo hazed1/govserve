@@ -41,6 +41,7 @@ import { AIComplianceAnalytics } from './components/admin/ai-governance/AICompli
 import { AIRulesThresholdConfig } from './components/admin/ai-governance/AIRulesThresholdConfig';
 import { AdminBuildingPermitPortal } from './components/admin/building-permit/AdminBuildingPermitPortal';
 import { AdminBusinessPermitPortal } from './components/admin/business-permit/AdminBusinessPermitPortal';
+import { AdminTransportPermitPortal } from './components/admin/transport-permit/AdminTransportPermitPortal';
 import { AdminProfilePage } from './components/admin/profile/AdminProfilePage';
 import { 
   fetchApplications, 
@@ -99,6 +100,7 @@ const TAB_TO_PATH: Partial<Record<TabType, string>> = {
   'Customizable AI Rules & Thresholds': '/admin/ai/rules',
   'Admin Business Permit Portal': '/admin/business-permits',
   'Admin Building Permit Portal': '/admin/building-permits',
+  'Admin Transport Permit Portal': '/admin/transport-permits',
   'Admin Profile': '/admin/profile',
   'Intelligent Approval Recommendation': '/admin/approvals',
   'AI Document Verification': '/admin/verifications',
@@ -196,6 +198,8 @@ function GovServePortal() {
       setActiveTab('Admin Business Permit Portal');
     } else if (path.startsWith('/admin/building-permits')) {
       setActiveTab('Admin Building Permit Portal');
+    } else if (path.startsWith('/admin/transport-permits')) {
+      setActiveTab('Admin Transport Permit Portal');
     } else if (path.startsWith('/admin/profile')) {
       setActiveTab('Admin Profile');
     } else if (path.startsWith('/admin/approvals')) {
@@ -251,6 +255,7 @@ function GovServePortal() {
     'Building Permit Reviews': 'Building Permit Filing',
     'Admin Business Permit Portal': 'Business Registration (New / Renewal)',
     'Admin Building Permit Portal': 'Building Permit Filing',
+    'Admin Transport Permit Portal': 'Franchise & Transport Permits',
     'Admin Profile': 'E-Permit Portal',
     'Automated Document Verification (OCR)': 'Building Permit Filing',
     'Route & Unit Inspection Audit': 'Franchise & Transport Permits',
@@ -822,6 +827,14 @@ function GovServePortal() {
       case 'Admin Building Permit Portal':
         return (
           <AdminBuildingPermitPortal
+            applications={applications}
+            onApproveApplication={handleApproveApplication}
+          />
+        );
+
+      case 'Admin Transport Permit Portal':
+        return (
+          <AdminTransportPermitPortal
             applications={applications}
             onApproveApplication={handleApproveApplication}
           />
