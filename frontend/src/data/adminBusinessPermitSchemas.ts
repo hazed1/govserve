@@ -13,8 +13,7 @@ export interface BusinessFormSection {
 export type BusinessServiceCardKey =
   | 'mayors_permit'
   | 'occupational_permit'
-  | 'bis_ctc'
-  | 'permit_verification';
+  | 'bis_ctc';
 
 export interface BusinessCatalogDef {
   key: string;
@@ -32,7 +31,6 @@ export const BUSINESS_SERVICE_CARDS: { key: BusinessServiceCardKey; label: strin
   { key: 'mayors_permit', label: "Apply for Mayor's Permit (Business)" },
   { key: 'occupational_permit', label: 'Apply for Occupational / Work Permit' },
   { key: 'bis_ctc', label: 'Business Information System (CTC)' },
-  { key: 'permit_verification', label: "Mayor's Permit Verification" },
 ];
 
 export const ORDERED_BUSINESS_PERMITS: BusinessCatalogDef[] = [
@@ -115,18 +113,6 @@ export const ORDERED_BUSINESS_PERMITS: BusinessCatalogDef[] = [
     defaultApplicant: 'Juan Santos Dela Cruz (ABC Computer Shop & Trading)',
     defaultBusinessName: 'ABC Computer Shop & Trading',
     defaultBarangay: 'Barangay San Antonio',
-  },
-  // Card 4: Mayor's Permit Verification
-  {
-    key: 'permit_verification_qr',
-    code: 'QC-BPLD-VER',
-    serviceCard: 'permit_verification',
-    serviceCardLabel: "Mayor's Permit Verification",
-    displayName: "Mayor's Permit Verification & QR Registry Check",
-    processingDays: 'Real-Time Validation',
-    defaultApplicant: 'Roberto Tan (Golden Harvest Pharmacy — MP-2026-48190)',
-    defaultBusinessName: 'Golden Harvest Pharmacy & Diagnostics',
-    defaultBarangay: 'Barangay Kamuning',
   },
 ];
 
@@ -476,6 +462,7 @@ export const buildBusinessSubmittedFormSections = (
     }
 
     case 'bis_ctc_request':
+    default:
       return [
         {
           title: '1. VERIFIED REGISTERED BUSINESS IN QC BPLD',
@@ -527,34 +514,6 @@ export const buildBusinessSubmittedFormSections = (
               label: '5. Affidavit of Loss (Optional / Conditional)',
               value: 'Not Applicable (Original Permit Intact)',
             },
-          ],
-        },
-      ];
-
-    case 'permit_verification_qr':
-    default:
-      return [
-        {
-          title: '1. REGISTERED BUSINESS DETAILS',
-          tone: 'blue',
-          fields: [
-            { label: 'Business Trade Name', value: val('businessName', input.businessName), highlight: true },
-            { label: "Mayor's Permit No.", value: val('permitNo', 'MP-2026-48190'), highlight: true },
-            { label: 'Business ID Number (BIN)', value: val('bin', 'BIN-QC-2026-08192') },
-            { label: 'Registered Owner / Taxpayer', value: val('owner', 'Roberto Tan') },
-            { label: 'Official Business Address', value: val('address', '45 Kamuning Road, Brgy. Kamuning, QC') },
-            { label: 'Registration Validity', value: 'Valid until December 31, 2026', highlight: true },
-            { label: 'Official Seal', value: 'QC-BPLD-AUTH-2026' },
-          ],
-        },
-        {
-          title: '2. CLEARANCES STATUS',
-          tone: 'emerald',
-          fields: [
-            { label: 'Barangay Clearance', value: 'Cleared' },
-            { label: 'Sanitary / Health', value: 'Complied' },
-            { label: 'Fire Safety (FSIC)', value: 'Issued' },
-            { label: 'Business Tax', value: 'Fully Paid (CY2026)', highlight: true },
           ],
         },
       ];

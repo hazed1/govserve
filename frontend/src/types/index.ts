@@ -2,16 +2,16 @@ export type TabType =
   | 'Home'
   | 'E-Permit Portal'
   | 'Citizen Portal'
+  | 'Citizen Profile'
   | 'My Applications'
-  // Central AI Governance & Intelligence Hub
-  | 'AI Smart Risk & Fraud Detection'
-  | 'AI Audit Trail & Decision Logs'
-  | 'AI Compliance & Performance Analytics'
-  | 'Customizable AI Rules & Thresholds'
   // Admin Permitting Portals
   | 'Admin Business Permit Portal'
   | 'Admin Building Permit Portal'
   | 'Admin Transport Permit Portal'
+  | 'Admin Barangay Permit Portal'
+  | 'Admin Inspection Schedules'
+  | 'Admin Applicant Directory'
+  | 'Admin Payments Treasury'
   | 'Admin Profile'
   // 1. Business Permit Application Module
   | 'Business Permit Application'

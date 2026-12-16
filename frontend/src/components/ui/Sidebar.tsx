@@ -1,35 +1,21 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { 
   Home, 
-  FileText, 
   Building2, 
   Building,
-  Truck, 
   Bus,
   QrCode,
+  ClipboardCheck,
   Landmark, 
-  ChevronDown, 
   ChevronRight, 
   ChevronLeft,
-  X,
-  Menu,
-  Bot,
-  User,
-  Shield,
   ShieldCheck,
-  BarChart3,
-  Layers,
-  FileCheck,
-  Calendar,
-  Sparkles,
-  Zap,
-  Compass,
-  Key
+  Users,
+  Receipt
 } from 'lucide-react';
 import { TabType } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { AISettingsModal } from './AISettingsModal';
 
 interface SidebarProps {
   activeTab: TabType;
@@ -48,10 +34,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { t } = useLanguage();
   const isAdmin = user?.role === 'admin';
 
-  // AI Governance accordion state
-  const [aiHubOpen, setAiHubOpen] = useState(true);
-  const [showAISettingsModal, setShowAISettingsModal] = useState(false);
-
   const handleSubItemClick = (tab: TabType) => {
     setActiveTab(tab);
   };
@@ -65,7 +47,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         />
       )}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 ${isAdmin ? 'bg-white dark:bg-[#080D1A] border-r border-slate-200 dark:border-slate-800/60' : 'bg-white dark:bg-[#0B192C] border-r border-slate-200 dark:border-slate-800/80'} text-slate-700 dark:text-slate-300 flex flex-col h-full max-h-screen transition-all duration-300 ease-in-out shadow-xs overflow-hidden flex-shrink-0 ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 ${isAdmin ? 'bg-white dark:bg-[#080D1A] border-r border-slate-200 dark:border-slate-800/60' : 'bg-white dark:bg-[#0B192C] border-r border-slate-200 dark:border-slate-800/80'} text-slate-700 dark:text-slate-300 flex flex-col h-full max-h-screen transition-all duration-300 ease-in-out overflow-hidden flex-shrink-0 ${
           sidebarOpen 
             ? 'w-72 translate-x-0 opacity-100' 
             : isAdmin
@@ -76,14 +58,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Brand Header with Integrated Collapse / Expand Button (h-16 flush with Top Header) */}
         {isAdmin && !sidebarOpen ? (
           <div className="h-16 px-2.5 shrink-0 border-b border-slate-200 dark:border-slate-800/60 flex items-center justify-center gap-1.5 transition-colors">
-            <button
-              type="button"
-              onClick={() => handleSubItemClick('Home')}
-              className="w-7 h-7 rounded-lg bg-white p-0.5 shadow-xs flex items-center justify-center overflow-hidden border border-slate-200 dark:border-white/20 cursor-pointer shrink-0 hover:scale-105 transition-transform"
-              title="GovServe Admin Console"
-            >
+            <div className="w-7 h-7 rounded-lg bg-white p-0.5 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-white/20 shrink-0 select-none">
               <img src="/government-logo.png" alt="Government Logo" className="w-full h-full object-contain rounded" />
-            </button>
+            </div>
             <button
               type="button"
               onClick={(e) => {
@@ -101,17 +78,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div 
             className={`h-16 px-4 shrink-0 border-b ${isAdmin ? 'border-slate-200 dark:border-slate-800/60' : 'border-slate-200 dark:border-slate-800/80'} flex items-center justify-between min-w-[288px] transition-colors`}
           >
-            <div 
-              onClick={() => handleSubItemClick('Home')}
-              className="flex items-center space-x-3 cursor-pointer group"
-              title="Return to Home Dashboard"
-            >
-              <div className="w-9 h-9 rounded-xl bg-white p-0.5 shadow-xs flex items-center justify-center overflow-hidden flex-shrink-0 border border-slate-200 dark:border-white/20 group-hover:scale-105 transition-transform">
+            <div className="flex items-center space-x-3 select-none">
+              <div className="w-9 h-9 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden flex-shrink-0 border border-slate-200 dark:border-white/20">
                 <img src="/government-logo.png" alt="Government Logo" className="w-full h-full object-contain rounded-lg" />
               </div>
               <div>
                 <div className="flex items-center space-x-1.5">
-                  <h1 className="font-extrabold text-slate-900 dark:text-white text-base leading-tight tracking-wide group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <h1 className="font-extrabold text-slate-900 dark:text-white text-base leading-tight tracking-wide">
                     GovServe
                   </h1>
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-600/40 text-blue-700 dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-500/30">
@@ -148,25 +121,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* ========================================================== */}
           {isAdmin ? (
             !sidebarOpen ? (
-              /* COLLAPSED MINI ICON-RAIL MODE (Matches Reference Screenshot) */
+              /* COLLAPSED MINI ICON-RAIL MODE (4 Permitting Portals Only) */
               <div className="w-full flex flex-col items-center space-y-2.5">
-                {/* CORE: Executive Dashboard */}
-                <button
-                  type="button"
-                  onClick={() => handleSubItemClick('Home')}
-                  title="Executive Dashboard"
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
-                    activeTab === 'Home' || activeTab === 'Dashboard'
-                      ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/35 shadow-sm'
-                      : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                  }`}
-                >
-                  <BarChart3 size={20} />
-                </button>
-
-                <div className="w-9 border-t border-slate-200 dark:border-slate-800/80 my-1" />
-
-                {/* PERMITTING PORTALS: Business Permits & Licensing + Building Permit & Construction */}
                 <button
                   type="button"
                   onClick={() => handleSubItemClick('Admin Business Permit Portal')}
@@ -196,7 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSubItemClick('Admin Transport Permit Portal')}
-                  title="Franchise & Transport Permits"
+                  title="Franchise & Transportation Portal"
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
                     activeTab === 'Admin Transport Permit Portal'
                       ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/35 shadow-sm'
@@ -206,87 +162,67 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <Bus size={20} />
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => handleSubItemClick('Admin Barangay Permit Portal')}
+                  title="Barangay Clearance & Community Services"
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
+                    activeTab === 'Admin Barangay Permit Portal'
+                      ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/35 shadow-sm'
+                      : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white border border-transparent'
+                  }`}
+                >
+                  <Landmark size={20} />
+                </button>
+
                 <div className="w-9 border-t border-slate-200 dark:border-slate-800/80 my-1" />
 
-                {/* AI INTELLIGENCE & GOVERNANCE */}
+                {/* INSPECTIONS & DIRECTORY */}
                 <button
                   type="button"
-                  onClick={() => handleSubItemClick('AI Smart Risk & Fraud Detection')}
-                  title="Smart Risk & Fraud Detection"
+                  onClick={() => handleSubItemClick('Admin Inspection Schedules')}
+                  title="Inspection & Field Schedules"
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
-                    activeTab === 'AI Smart Risk & Fraud Detection'
+                    activeTab === 'Admin Inspection Schedules'
                       ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/35 shadow-sm'
                       : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white border border-transparent'
                   }`}
                 >
-                  <Shield size={20} />
+                  <ClipboardCheck size={20} />
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => handleSubItemClick('AI Audit Trail & Decision Logs')}
-                  title="AI Audit Trail & Decision Logs"
+                  onClick={() => handleSubItemClick('Admin Applicant Directory')}
+                  title="Applicant & Business Directory"
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
-                    activeTab === 'AI Audit Trail & Decision Logs'
+                    activeTab === 'Admin Applicant Directory'
                       ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/35 shadow-sm'
                       : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white border border-transparent'
                   }`}
                 >
-                  <FileText size={20} />
+                  <Users size={20} />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleSubItemClick('AI Compliance & Performance Analytics')}
-                  title="AI Compliance & Analytics"
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
-                    activeTab === 'AI Compliance & Performance Analytics'
-                      ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/35 shadow-sm'
-                      : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                  }`}
-                >
-                  <BarChart3 size={20} />
-                </button>
+                <div className="w-9 border-t border-slate-200 dark:border-slate-800/80 my-1" />
 
+                {/* OPERATIONS & TREASURY */}
                 <button
                   type="button"
-                  onClick={() => handleSubItemClick('Customizable AI Rules & Thresholds')}
-                  title="Customizable AI Rules"
+                  onClick={() => handleSubItemClick('Admin Payments Treasury')}
+                  title="Payments & Official Receipts"
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer ${
-                    activeTab === 'Customizable AI Rules & Thresholds'
+                    activeTab === 'Admin Payments Treasury'
                       ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/35 shadow-sm'
                       : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white border border-transparent'
                   }`}
                 >
-                  <Sparkles size={20} />
+                  <Receipt size={20} />
                 </button>
               </div>
             ) : (
             <div className="space-y-4">
-              
-              {/* SECTION 1: CORE */}
-              <div className="space-y-1">
-                <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  CORE
-                </p>
-
-                {/* Executive Dashboard */}
-                <button
-                  onClick={() => handleSubItemClick('Home')}
-                  className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer relative ${
-                    activeTab === 'Home' || activeTab === 'Dashboard'
-                      ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500 shadow-xs'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white border-l-4 border-transparent'
-                  }`}
-                >
-                  <BarChart3 size={18} className={`shrink-0 ${activeTab === 'Home' || activeTab === 'Dashboard' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
-                  <p className="text-xs font-bold leading-tight truncate min-w-0 flex-1">
-                    Executive Dashboard
-                  </p>
-                </button>
-              </div>
-
-              {/* SECTION 2: PERMITTING PORTALS */}
+              {/* PERMITTING PORTALS */}
               <div className="space-y-1">
                 <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                   PERMITTING PORTALS
@@ -303,7 +239,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <Building2 size={18} className={`shrink-0 ${activeTab === 'Admin Business Permit Portal' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
                   <p className="text-xs font-bold leading-tight truncate min-w-0 flex-1">
-                    Business Permits & Licensing
+                    Business Permits &amp; Licensing
                   </p>
                 </button>
 
@@ -318,11 +254,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <Building size={18} className={`shrink-0 ${activeTab === 'Admin Building Permit Portal' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
                   <p className="text-xs font-bold leading-tight truncate min-w-0 flex-1">
-                    Building Permit & Construction
+                    Building Permit &amp; Construction
                   </p>
                 </button>
 
-                {/* Franchise & Transport Permits */}
+                {/* Franchise & Transportation Portal */}
                 <button
                   onClick={() => handleSubItemClick('Admin Transport Permit Portal')}
                   className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer relative ${
@@ -333,97 +269,83 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <Bus size={18} className={`shrink-0 ${activeTab === 'Admin Transport Permit Portal' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
                   <p className="text-xs font-bold leading-tight truncate min-w-0 flex-1">
-                    Franchise & Transport Permits
+                    Franchise &amp; Transportation
+                  </p>
+                </button>
+
+                {/* Barangay Clearance & Community Services */}
+                <button
+                  onClick={() => handleSubItemClick('Admin Barangay Permit Portal')}
+                  className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer relative ${
+                    activeTab === 'Admin Barangay Permit Portal'
+                      ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500 shadow-xs'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white border-l-4 border-transparent'
+                  }`}
+                >
+                  <Landmark size={18} className={`shrink-0 ${activeTab === 'Admin Barangay Permit Portal' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                  <p className="text-xs font-bold leading-tight truncate min-w-0 flex-1">
+                    Barangay Clearance &amp; Services
                   </p>
                 </button>
               </div>
 
-              {/* SECTION 3: AI INTELLIGENCE & GOVERNANCE */}
+              {/* SECTION 2: INSPECTIONS & DIRECTORY */}
               <div className="space-y-1">
                 <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  AI INTELLIGENCE & GOVERNANCE
+                  INSPECTIONS &amp; DIRECTORY
                 </p>
 
-                {/* 1. AI Smart Risk & Fraud Detection */}
+                {/* Inspection & Field Schedules */}
                 <button
-                  onClick={() => handleSubItemClick('AI Smart Risk & Fraud Detection')}
+                  onClick={() => handleSubItemClick('Admin Inspection Schedules')}
                   className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer relative ${
-                    activeTab === 'AI Smart Risk & Fraud Detection'
+                    activeTab === 'Admin Inspection Schedules'
                       ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500 shadow-xs'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white border-l-4 border-transparent'
                   }`}
                 >
-                  <Shield size={18} className={`shrink-0 ${activeTab === 'AI Smart Risk & Fraud Detection' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
-                  <div className="min-w-0 flex-1 flex items-center justify-between">
-                    <p className="text-xs font-bold leading-tight truncate">
-                      Smart Risk & Fraud Detection
-                    </p>
-                    <span className="bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[9px] px-1.5 py-0.2 rounded font-mono font-bold shrink-0 ml-1">
-                      AI
-                    </span>
-                  </div>
+                  <ClipboardCheck size={18} className={`shrink-0 ${activeTab === 'Admin Inspection Schedules' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                  <p className="text-xs font-bold leading-tight truncate min-w-0 flex-1">
+                    Inspection &amp; Field Schedules
+                  </p>
                 </button>
 
-                {/* 2. AI Audit Trail & Decision Logs */}
+                {/* Applicant & Business Directory */}
                 <button
-                  onClick={() => handleSubItemClick('AI Audit Trail & Decision Logs')}
+                  onClick={() => handleSubItemClick('Admin Applicant Directory')}
                   className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer relative ${
-                    activeTab === 'AI Audit Trail & Decision Logs'
+                    activeTab === 'Admin Applicant Directory'
                       ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500 shadow-xs'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white border-l-4 border-transparent'
                   }`}
                 >
-                  <FileText size={18} className={`shrink-0 ${activeTab === 'AI Audit Trail & Decision Logs' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
-                  <div className="min-w-0 flex-1 flex items-center justify-between">
-                    <p className="text-xs font-bold leading-tight truncate">
-                      AI Audit Trail & Decision Logs
-                    </p>
-                    <span className="bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 text-[9px] px-1.5 py-0.2 rounded font-mono font-bold shrink-0 ml-1">
-                      AI
-                    </span>
-                  </div>
+                  <Users size={18} className={`shrink-0 ${activeTab === 'Admin Applicant Directory' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                  <p className="text-xs font-bold leading-tight truncate min-w-0 flex-1">
+                    Applicant &amp; Business Directory
+                  </p>
                 </button>
+              </div>
 
-                {/* 3. AI Compliance & Performance Analytics */}
+              {/* SECTION 3: OPERATIONS & TREASURY */}
+              <div className="space-y-1">
+                <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  OPERATIONS &amp; TREASURY
+                </p>
+
+                {/* Payments & Official Receipts */}
                 <button
-                  onClick={() => handleSubItemClick('AI Compliance & Performance Analytics')}
+                  onClick={() => handleSubItemClick('Admin Payments Treasury')}
                   className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer relative ${
-                    activeTab === 'AI Compliance & Performance Analytics'
+                    activeTab === 'Admin Payments Treasury'
                       ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500 shadow-xs'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white border-l-4 border-transparent'
                   }`}
                 >
-                  <BarChart3 size={18} className={`shrink-0 ${activeTab === 'AI Compliance & Performance Analytics' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
-                  <div className="min-w-0 flex-1 flex items-center justify-between">
-                    <p className="text-xs font-bold leading-tight truncate">
-                      AI Compliance & Analytics
-                    </p>
-                    <span className="bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] px-1.5 py-0.2 rounded font-mono font-bold shrink-0 ml-1">
-                      AI
-                    </span>
-                  </div>
+                  <Receipt size={18} className={`shrink-0 ${activeTab === 'Admin Payments Treasury' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                  <p className="text-xs font-bold leading-tight truncate min-w-0 flex-1">
+                    Payments &amp; Official Receipts
+                  </p>
                 </button>
-
-                {/* 4. Customizable AI Rules & Thresholds */}
-                <button
-                  onClick={() => handleSubItemClick('Customizable AI Rules & Thresholds')}
-                  className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer relative ${
-                    activeTab === 'Customizable AI Rules & Thresholds'
-                      ? 'bg-blue-50 dark:bg-[#16233B] text-blue-600 dark:text-blue-400 font-semibold border-l-4 border-blue-600 dark:border-blue-500 shadow-xs'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white border-l-4 border-transparent'
-                  }`}
-                >
-                  <Sparkles size={18} className={`shrink-0 ${activeTab === 'Customizable AI Rules & Thresholds' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
-                  <div className="min-w-0 flex-1 flex items-center justify-between">
-                    <p className="text-xs font-bold leading-tight truncate">
-                      Customizable AI Rules
-                    </p>
-                    <span className="bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-[9px] px-1.5 py-0.2 rounded font-mono font-bold shrink-0 ml-1">
-                      AI
-                    </span>
-                  </div>
-                </button>
-
               </div>
             </div>
             )

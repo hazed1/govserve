@@ -57,7 +57,6 @@ const buildInitialBusinessRecords = (): AdminBusinessRecord[] => {
     'For Approval',
     'Approved',
     'For Approval',
-    'Approved',
   ];
 
   const sampleDates = [
@@ -68,7 +67,6 @@ const buildInitialBusinessRecords = (): AdminBusinessRecord[] => {
     'Dec 07, 2026',
     'Dec 06, 2026',
     'Dec 06, 2026',
-    'Dec 05, 2026',
   ];
 
   const sampleTimes = [
@@ -79,7 +77,6 @@ const buildInitialBusinessRecords = (): AdminBusinessRecord[] => {
     '09:30 AM',
     '04:15 PM',
     '01:45 PM',
-    '08:55 AM',
   ];
 
   return ORDERED_BUSINESS_PERMITS.map((def, idx) => {
@@ -121,9 +118,6 @@ const resolveBusinessCatalogFromApp = (app: ApplicationItem): BusinessCatalogDef
   }
   if (haystack.includes('ctc') || haystack.includes('information system') || haystack.includes('certified true')) {
     return ORDERED_BUSINESS_PERMITS[6];
-  }
-  if (haystack.includes('verification') || haystack.includes('verify') || haystack.includes('qr')) {
-    return ORDERED_BUSINESS_PERMITS[7];
   }
   if (haystack.includes('special')) return ORDERED_BUSINESS_PERMITS[3];
   if (haystack.includes('amend')) return ORDERED_BUSINESS_PERMITS[2];
@@ -450,8 +444,8 @@ export const AdminBusinessPermitPortal: React.FC<AdminBusinessPermitPortalProps>
                   onChange={(e) => setServiceFilter(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#080D1A] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                 >
-                  <option value="ALL">All 4 Business Licensing Services</option>
-                  <optgroup label="4 Core Service Cards">
+                  <option value="ALL">All 3 Business Licensing Services</option>
+                  <optgroup label="3 Business Licensing Services">
                     {BUSINESS_SERVICE_CARDS.map((card) => (
                       <option key={card.key} value={`CARD:${card.key}`}>
                         {card.label}

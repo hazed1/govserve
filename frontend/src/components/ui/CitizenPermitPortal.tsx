@@ -46,6 +46,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { LanguageToggle } from './LanguageToggle';
+import { CitizenProfileMenu } from './CitizenProfileMenu';
 
 interface CitizenPermitPortalProps {
   onNavigateToTab: (tab: TabType) => void;
@@ -449,90 +450,44 @@ export const CitizenPermitPortal: React.FC<CitizenPermitPortalProps> = ({
       {/* ========================================================================= */}
       {/* 1. STANDALONE PORTAL TOP HEADER BAR */}
       {/* ========================================================================= */}
-      <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#0B1220]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10 shadow-xs px-4 sm:px-8 py-3.5 transition-colors">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 h-16 bg-white/95 dark:bg-[#081022]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-8 transition-colors flex items-center">
+        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
           
           {/* Left: LGU Portal Branding */}
-          <div className="flex items-center space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-white p-0.5 shadow-md flex items-center justify-center overflow-hidden flex-shrink-0 border border-slate-200 dark:border-white/20">
+          <div className="flex items-center space-x-3 select-none">
+            <div className="w-9 h-9 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden flex-shrink-0 border border-slate-200 dark:border-white/20">
               <img src="/government-logo.png" alt="Government Logo" className="w-full h-full object-contain rounded-lg" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="font-black text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
+                <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-tight">
                   GOVSERVE
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 uppercase tracking-wide">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/70 uppercase tracking-wide">
                   E-Permit Portal
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal hidden sm:block leading-tight mt-0.5">
                 GovServe Unified Business Permit Portal
               </p>
             </div>
           </div>
 
-
-          {/* Right: Quick Action Controls, Language Toggle, Dark Mode & Profile */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
-
-            {/* Language Switcher TL | EN Toggle */}
+          {/* Right: Language Toggle, Dark Mode & Profile */}
+          <div className="flex items-center space-x-2 sm:space-x-2.5">
             <LanguageToggle />
 
-            {/* Dark/Light Mode Toggle */}
             <button
+              type="button"
               onClick={toggleTheme}
-              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
               title={theme === 'dark' ? t('theme_light', 'Switch to Light Mode') : t('theme_dark', 'Switch to Dark Mode')}
+              aria-label="Toggle Theme"
             >
-              {theme === 'dark' ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} />}
+              {theme === 'dark' ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} />}
             </button>
 
-            {/* Citizen Profile Dropdown */}
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center space-x-2.5 p-1.5 pl-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                  {user?.name ? user.name.charAt(0).toUpperCase() : 'C'}
-                </div>
-                <div className="text-left hidden sm:block pr-1">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white leading-tight truncate max-w-[130px]">
-                    {user?.name || 'User'}
-                  </p>
-                </div>
-                <ChevronDown size={14} className="text-slate-400" />
-              </button>
-
-              {profileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95">
-                  <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white">{user?.name || 'Citizen User'}</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{user?.email}</p>
-                    {user?.citizenId && (
-                      <div className="mt-1.5 px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-[10px] text-slate-600 dark:text-slate-300 font-mono">
-                        ID: {user.citizenId}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-1">
-                    <button
-                      onClick={() => {
-                        setProfileDropdownOpen(false);
-                        logout();
-                      }}
-                      className="w-full px-4 py-2 text-left text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center space-x-2 cursor-pointer font-semibold"
-                    >
-                      <LogOut size={14} />
-                      <span>{t('sign_out_portal', 'Sign Out')}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
+            <CitizenProfileMenu onOpenProfile={() => onNavigateToTab('Citizen Profile')} />
           </div>
 
         </div>

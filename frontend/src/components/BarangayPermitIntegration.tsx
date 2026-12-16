@@ -32,13 +32,13 @@ import {
   FileSpreadsheet,
   Users,
   Banknote,
-  Camera,
-  Home
+  Camera
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageToggle } from './ui/LanguageToggle';
+import { CitizenProfileMenu } from './ui/CitizenProfileMenu';
 import { TabType } from '../types';
 import { BarangayPermitUploadWizard } from './BarangayPermitUploadWizard';
 import { BarangayClearanceApplicationSystem } from './BarangayClearanceApplicationSystem';
@@ -405,92 +405,39 @@ Digital Security Hash   : ${item.qrHash}
       {/* 1. STANDALONE TOP HEADER BAR (Hidden in Admin Console Mode) */}
       {/* ========================================================================= */}
       {!isAdmin && (
-        <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#0B1220]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10 shadow-xs px-4 sm:px-8 py-3.5 transition-colors">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            
-            {/* Left: Branding & Back to Portal */}
-            <div className="flex items-center space-x-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-700 to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-purple-600/30 flex-shrink-0">
-                <ShieldCheck size={22} />
+        <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#081022]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 transition-colors">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            {/* Left: Branding */}
+            <div className="flex items-center space-x-3 select-none">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-700 to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shadow-purple-600/30 flex-shrink-0">
+                <ShieldCheck size={20} />
               </div>
               <div>
-                <div className="flex items-center space-x-2">
-                  <span className="font-black text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
-                    GOVSERVE
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">
-                  Barangay Clearance Network & 24-Barangay Grid
+                <span className="block font-extrabold text-sm sm:text-base tracking-wide text-slate-900 dark:text-white leading-tight">
+                  GOVSERVE
+                </span>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight hidden sm:block">
+                  Barangay Clearance Network &amp; 24-Barangay Grid
                 </p>
               </div>
             </div>
 
             {/* Right: Controls */}
-            <div className="flex items-center space-x-3">
-
-
-              {/* Home Navigation Button */}
-              <button
-                onClick={() => onNavigateToTab ? onNavigateToTab('Home') : setCurrentView('preview')}
-                className="flex items-center space-x-1.5 px-3 py-1.5 bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900 rounded-xl text-xs font-bold transition-all border border-blue-200 dark:border-blue-800 cursor-pointer shadow-xs"
-                title={t('return_home', 'Return to Home Portal')}
-              >
-                <Home size={15} />
-                <span>{t('home', 'Home')}</span>
-              </button>
-
+            <div className="flex items-center space-x-2 sm:space-x-3">
               {/* Language Switcher TL | EN Toggle */}
               <LanguageToggle />
 
               <button
+                type="button"
                 onClick={toggleTheme}
-                className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                aria-label="Toggle theme"
                 title={theme === 'dark' ? t('theme_light', 'Switch to Light Mode') : t('theme_dark', 'Switch to Dark Mode')}
               >
-                {theme === 'dark' ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} />}
+                {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
               </button>
 
-              <div className="relative" ref={dropdownRef}>
-                <button
-                  onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  className="flex items-center space-x-2.5 p-1.5 pl-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                    {user?.name ? user.name.charAt(0).toUpperCase() : 'C'}
-                  </div>
-                  <div className="text-left hidden sm:block pr-1">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white leading-tight truncate max-w-[130px]">
-                      {user?.name || 'User'}
-                    </p>
-                  </div>
-                  <ChevronDown size={14} className="text-slate-400" />
-                </button>
-
-                {profileDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95">
-                    <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">{user?.name || 'Citizen User'}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{user?.email}</p>
-                    </div>
-                    <div className="py-1">
-                      <button onClick={() => { setProfileDropdownOpen(false); onNavigateToTab?.('Home'); }} className="w-full px-4 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center space-x-2">
-                        <Home size={14} className="text-purple-500" />
-                        <span>Home Portal</span>
-                      </button>
-                      <button onClick={() => { setProfileDropdownOpen(false); onNavigateToTab?.('Home'); }} className="w-full px-4 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center space-x-2">
-                        <Clock size={14} className="text-amber-500" />
-                        <span>My Applications Dashboard</span>
-                      </button>
-                    </div>
-                    <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
-                      <button onClick={() => { setProfileDropdownOpen(false); logout(); }} className="w-full px-4 py-2 text-left text-xs text-rose-600 hover:bg-rose-50 flex items-center space-x-2 font-semibold">
-                        <LogOut size={14} />
-                        <span>Sign Out</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <CitizenProfileMenu onOpenProfile={() => onNavigateToTab?.('Citizen Profile')} />
             </div>
           </div>
         </header>
@@ -500,7 +447,20 @@ Digital Security Hash   : ${item.qrHash}
       {/* 2. FULL-WIDTH HERO SECTION (CENTERED HERO LAYOUT) */}
       {/* ========================================================================= */}
       {(isAdmin || currentView === 'preview' || currentView === 'grid_network') && (
-        <section className="w-full bg-transparent text-slate-900 dark:text-white pt-8 pb-4 px-4 sm:px-8 relative transition-colors">
+        <section className="w-full bg-transparent text-slate-900 dark:text-white pt-5 pb-4 px-4 sm:px-8 relative transition-colors">
+          {!isAdmin && currentView === 'preview' && (
+            <div className="max-w-4xl mx-auto mb-3 flex items-center">
+              <button
+                type="button"
+                onClick={() => onNavigateToTab?.('Home')}
+                className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/90 dark:bg-slate-800/70 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer"
+                title={t('go_back', 'Back')}
+              >
+                <ArrowLeft size={15} />
+                <span>{t('back', 'Back')}</span>
+              </button>
+            </div>
+          )}
           <div className="max-w-4xl mx-auto relative z-10 text-center space-y-2">
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
               {isAdmin && currentView === 'admin_grid'

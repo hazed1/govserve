@@ -151,10 +151,17 @@ export const AdminTransportPermitPortal: React.FC<AdminTransportPermitPortalProp
 
   const mergedRecords = useMemo(() => {
     const existingIds = new Set(localRecords.map((r) => r.id));
+    const legacySeedIds = new Set(['FT-2025-00078']);
 
     const liveApps: AdminTransportRecord[] = applications
       .filter((app) => {
-        if (existingIds.has(app.id)) return false;
+        if (
+          legacySeedIds.has(app.id) ||
+          existingIds.has(app.id) ||
+          (app.applicant || '').toLowerCase() === 'xyz transport co.'
+        ) {
+          return false;
+        }
         const t = (app.type || '').toLowerCase();
         return (
           app.category === 'transport' ||
@@ -418,7 +425,7 @@ export const AdminTransportPermitPortal: React.FC<AdminTransportPermitPortalProp
         <div className="p-5 border-b border-slate-100 dark:border-slate-800/80 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Franchise &amp; Transport Permit Applications
+              Franchise &amp; Transportation Applications
             </h3>
             <span className="text-[11px] font-mono font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800/60">
               {filteredRecords.length} of {mergedRecords.length} Permits
@@ -452,7 +459,7 @@ export const AdminTransportPermitPortal: React.FC<AdminTransportPermitPortalProp
                   onChange={(e) => setServiceFilter(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#080D1A] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                 >
-                  <option value="ALL">All 4 Transport &amp; Franchise Services</option>
+                  <option value="ALL">All 4 Franchise &amp; Transportation Services</option>
                   <optgroup label="4 Core Service Cards">
                     {TRANSPORT_SERVICE_CARDS.map((card) => (
                       <option key={card.key} value={`CARD:${card.key}`}>

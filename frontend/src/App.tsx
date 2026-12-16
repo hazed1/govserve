@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Sidebar } from './components/ui/Sidebar';
 import { Header } from './components/ui/Header';
-import { Dashboard } from './components/ui/Dashboard';
 import { CitizenDashboard } from './components/ui/CitizenDashboard';
 import { CitizenPermitPortal } from './components/ui/CitizenPermitPortal';
+import { CitizenProfilePage } from './components/ui/CitizenProfilePage';
 import { BusinessPermitModule } from './components/BusinessPermitModule';
 import { BusinessRegistrationWizard } from './components/BusinessRegistrationWizard';
 import { RequirementsSubmission } from './components/RequirementsSubmission';
@@ -35,13 +35,13 @@ import { EPermitTrackerModule } from './components/EPermitTrackerModule';
 
 import { PublicLandingPage } from './components/PublicLandingPage';
 import { TrackVerifyPermitModule } from './components/TrackVerifyPermitModule';
-import { AIRiskFraudDetection } from './components/admin/ai-governance/AIRiskFraudDetection';
-import { AIAuditDecisionLogs } from './components/admin/ai-governance/AIAuditDecisionLogs';
-import { AIComplianceAnalytics } from './components/admin/ai-governance/AIComplianceAnalytics';
-import { AIRulesThresholdConfig } from './components/admin/ai-governance/AIRulesThresholdConfig';
 import { AdminBuildingPermitPortal } from './components/admin/building-permit/AdminBuildingPermitPortal';
 import { AdminBusinessPermitPortal } from './components/admin/business-permit/AdminBusinessPermitPortal';
 import { AdminTransportPermitPortal } from './components/admin/transport-permit/AdminTransportPermitPortal';
+import { AdminBarangayPermitPortal } from './components/admin/barangay-permit/AdminBarangayPermitPortal';
+import { AdminInspectionSchedules } from './components/admin/inspections/AdminInspectionSchedules';
+import { AdminApplicantDirectory } from './components/admin/registry/AdminApplicantDirectory';
+import { AdminPaymentsTreasury } from './components/admin/treasury/AdminPaymentsTreasury';
 import { AdminProfilePage } from './components/admin/profile/AdminProfilePage';
 import { 
   fetchApplications, 
@@ -56,6 +56,7 @@ const TAB_TO_PATH: Partial<Record<TabType, string>> = {
   'Home': '/portal',
   'Dashboard': '/portal',
   'Citizen Portal': '/portal',
+  'Citizen Profile': '/portal/profile',
   'E-Permit Portal': '/portal',
   'Business Registration (New / Renewal)': '/portal/business',
   'Business Permit Application': '/portal/business',
@@ -94,13 +95,13 @@ const TAB_TO_PATH: Partial<Record<TabType, string>> = {
   'Report Fraudulent Permit': '/portal/tracker',
   'My Applications': '/portal/my-applications',
   'Application Status Tracking': '/portal/tracker',
-  'AI Smart Risk & Fraud Detection': '/admin/ai/risk-fraud',
-  'AI Audit Trail & Decision Logs': '/admin/ai/audit-logs',
-  'AI Compliance & Performance Analytics': '/admin/ai/analytics',
-  'Customizable AI Rules & Thresholds': '/admin/ai/rules',
   'Admin Business Permit Portal': '/admin/business-permits',
   'Admin Building Permit Portal': '/admin/building-permits',
   'Admin Transport Permit Portal': '/admin/transport-permits',
+  'Admin Barangay Permit Portal': '/admin/barangay-permits',
+  'Admin Inspection Schedules': '/admin/inspections',
+  'Admin Applicant Directory': '/admin/directory',
+  'Admin Payments Treasury': '/admin/payments',
   'Admin Profile': '/admin/profile',
   'Intelligent Approval Recommendation': '/admin/approvals',
   'AI Document Verification': '/admin/verifications',
@@ -129,7 +130,10 @@ function GovServePortal() {
   const handleNavigateToTab = (tab: TabType | string) => {
     setActiveTab(tab as TabType);
     if (user?.role === 'admin') {
-      const route = tab === 'Home' || tab === 'Dashboard' ? '/admin' : (TAB_TO_PATH[tab as TabType] || '/admin');
+      const route =
+        tab === 'Home' || tab === 'Dashboard'
+          ? '/admin/business-permits'
+          : (TAB_TO_PATH[tab as TabType] || '/admin/business-permits');
       if (location.pathname !== route) {
         navigate(route);
       }
@@ -145,7 +149,7 @@ function GovServePortal() {
     if (user?.role === 'user') {
       handleNavigateToTab('E-Permit Portal');
     } else {
-      handleNavigateToTab('Home');
+      handleNavigateToTab('Admin Business Permit Portal');
     }
   };
 
@@ -160,12 +164,12 @@ function GovServePortal() {
     }
 
     if (path === '/login') {
-      navigate(user?.role === 'admin' ? '/admin' : '/portal', { replace: true });
+      navigate(user?.role === 'admin' ? '/admin/business-permits' : '/portal', { replace: true });
       return;
     }
 
     if (path === '/portal' || path === '/dashboard') {
-      setActiveTab(user?.role === 'admin' ? 'Home' : 'E-Permit Portal');
+      setActiveTab(user?.role === 'admin' ? 'Admin Business Permit Portal' : 'E-Permit Portal');
     } else if (path.startsWith('/portal/business')) {
       if (path.includes('renew')) setActiveTab('Renewal');
       else if (path.includes('apply')) setActiveTab('New Registration');
@@ -184,34 +188,35 @@ function GovServePortal() {
       setActiveTab('E-Permit Tracker');
     } else if (path.startsWith('/portal/my-applications')) {
       setActiveTab('My Applications');
-    } else if (path === '/admin') {
-      setActiveTab('Home');
-    } else if (path.startsWith('/admin/ai/risk-fraud')) {
-      setActiveTab('AI Smart Risk & Fraud Detection');
-    } else if (path.startsWith('/admin/ai/audit-logs')) {
-      setActiveTab('AI Audit Trail & Decision Logs');
-    } else if (path.startsWith('/admin/ai/analytics')) {
-      setActiveTab('AI Compliance & Performance Analytics');
-    } else if (path.startsWith('/admin/ai/rules')) {
-      setActiveTab('Customizable AI Rules & Thresholds');
+    } else if (path.startsWith('/portal/profile')) {
+      setActiveTab('Citizen Profile');
+    } else if (path === '/admin' || path === '/admin/' || path.startsWith('/admin/ai/')) {
+      setActiveTab('Admin Business Permit Portal');
+      if (path !== '/admin/business-permits') {
+        navigate('/admin/business-permits', { replace: true });
+      }
     } else if (path.startsWith('/admin/business-permits')) {
       setActiveTab('Admin Business Permit Portal');
     } else if (path.startsWith('/admin/building-permits')) {
       setActiveTab('Admin Building Permit Portal');
     } else if (path.startsWith('/admin/transport-permits')) {
       setActiveTab('Admin Transport Permit Portal');
+    } else if (path.startsWith('/admin/barangay-permits')) {
+      setActiveTab('Admin Barangay Permit Portal');
+    } else if (path.startsWith('/admin/inspections')) {
+      setActiveTab('Admin Inspection Schedules');
+    } else if (path.startsWith('/admin/directory')) {
+      setActiveTab('Admin Applicant Directory');
+    } else if (path.startsWith('/admin/payments')) {
+      setActiveTab('Admin Payments Treasury');
     } else if (path.startsWith('/admin/profile')) {
       setActiveTab('Admin Profile');
     } else if (path.startsWith('/admin/approvals')) {
       setActiveTab('Intelligent Approval Recommendation');
     } else if (path.startsWith('/admin/verifications')) {
       setActiveTab('AI Document Verification');
-    } else if (path.startsWith('/admin/compliance')) {
-      setActiveTab('Home');
-    } else if (path.startsWith('/admin/inspections')) {
-      setActiveTab('Home');
-    } else if (path.startsWith('/admin/fees')) {
-      setActiveTab('Home');
+    } else if (path.startsWith('/admin/compliance') || path.startsWith('/admin/fees')) {
+      setActiveTab('Admin Business Permit Portal');
     }
   }, [location.pathname, isAuthenticated, user?.role, navigate]);
 
@@ -236,7 +241,7 @@ function GovServePortal() {
     if (isAuthenticated) {
       if (user?.role === 'admin') {
         if (location.pathname === '/' || location.pathname === '/login') {
-          navigate('/admin', { replace: true });
+          navigate('/admin/business-permits', { replace: true });
         }
       } else {
         if (location.pathname === '/' || location.pathname === '/login') {
@@ -256,6 +261,10 @@ function GovServePortal() {
     'Admin Business Permit Portal': 'Business Registration (New / Renewal)',
     'Admin Building Permit Portal': 'Building Permit Filing',
     'Admin Transport Permit Portal': 'Franchise & Transport Permits',
+    'Admin Barangay Permit Portal': 'Barangay Permit Integration',
+    'Admin Inspection Schedules': 'E-Permit Tracker',
+    'Admin Applicant Directory': 'E-Permit Portal',
+    'Admin Payments Treasury': 'E-Permit Portal',
     'Admin Profile': 'E-Permit Portal',
     'Automated Document Verification (OCR)': 'Building Permit Filing',
     'Route & Unit Inspection Audit': 'Franchise & Transport Permits',
@@ -804,18 +813,6 @@ function GovServePortal() {
 
   const renderContent = () => {
     switch (activeTab) {
-      case 'AI Smart Risk & Fraud Detection':
-        return <AIRiskFraudDetection applications={applications} onNavigateToTab={(tab) => setActiveTab(tab as TabType)} />;
-
-      case 'AI Audit Trail & Decision Logs':
-        return <AIAuditDecisionLogs applications={applications} />;
-
-      case 'AI Compliance & Performance Analytics':
-        return <AIComplianceAnalytics />;
-
-      case 'Customizable AI Rules & Thresholds':
-        return <AIRulesThresholdConfig />;
-
       case 'Admin Business Permit Portal':
         return (
           <AdminBusinessPermitPortal
@@ -839,6 +836,23 @@ function GovServePortal() {
             onApproveApplication={handleApproveApplication}
           />
         );
+
+      case 'Admin Barangay Permit Portal':
+        return (
+          <AdminBarangayPermitPortal
+            applications={applications}
+            onApproveApplication={handleApproveApplication}
+          />
+        );
+
+      case 'Admin Inspection Schedules':
+        return <AdminInspectionSchedules applications={applications} />;
+
+      case 'Admin Applicant Directory':
+        return <AdminApplicantDirectory applications={applications} />;
+
+      case 'Admin Payments Treasury':
+        return <AdminPaymentsTreasury applications={applications} />;
 
       case 'Admin Profile':
         return <AdminProfilePage />;
@@ -909,19 +923,9 @@ function GovServePortal() {
           );
         }
         return (
-          <Dashboard 
-            onViewDetails={handleViewDetails}
+          <AdminBusinessPermitPortal
             applications={applications}
-            totalCount={totalCount}
-            forEvaluationCount={forEvaluationCount}
-            forApprovalCount={forApprovalCount}
-            approvedCount={approvedCount}
-            rejectedCount={rejectedCount}
-            onSimulateNewApplication={handleSimulateNewApplication}
             onApproveApplication={handleApproveApplication}
-            onRejectApplication={handleRejectApplication}
-            onUpdateStatus={handleUpdateStatus}
-            onNavigateToTab={(tab) => setActiveTab(tab as TabType)}
           />
         );
 
@@ -1081,6 +1085,16 @@ function GovServePortal() {
           navigate(role ? `/login?role=${role}` : '/login');
         }} 
       />
+    );
+  }
+
+  // Dedicated Standalone Citizen Profile View (No Sidebar)
+  if (user?.role === 'user' && activeTab === 'Citizen Profile') {
+    return (
+      <>
+        <CitizenProfilePage onNavigateToDashboard={handleNavigateToDashboard} />
+        <AIChatWidget onNavigateToTab={handleNavigateToTab} />
+      </>
     );
   }
 

@@ -153,7 +153,7 @@ export const Header: React.FC<HeaderProps> = ({
   const getDisplayTitle = (tab: TabType) => {
     if (tab === 'Home' || tab === 'Dashboard') {
       if (user?.role === 'admin') {
-        return language === 'tl' ? 'Ehekutibong Dashboard' : 'Executive Dashboard';
+        return language === 'tl' ? 'Portal ng Business Permits at Lisensya' : 'Business Permits & Licensing Portal';
       }
       return language === 'tl' ? 'Dashboard at Pagsubaybay' : 'Dashboard & Tracker';
     }
@@ -206,10 +206,25 @@ export const Header: React.FC<HeaderProps> = ({
       return language === 'tl' ? 'Portal ng Building Permit at Konstruksyon' : 'Building Permit & Construction Portal';
     }
     if (tab === 'Admin Transport Permit Portal') {
-      return language === 'tl' ? 'Portal ng Prangkisa at Transportasyon' : 'Franchise & Transport Permits Portal';
+      return language === 'tl' ? 'Portal ng Prangkisa at Transportasyon' : 'Franchise & Transportation Portal';
+    }
+    if (tab === 'Admin Barangay Permit Portal') {
+      return language === 'tl' ? 'Portal ng Barangay Clearance at Serbisyo' : 'Barangay Clearance & Community Services Portal';
+    }
+    if (tab === 'Admin Inspection Schedules') {
+      return language === 'tl' ? 'Mga Iskedyul ng Inspeksyon sa Site' : 'Inspection & Field Schedules';
+    }
+    if (tab === 'Admin Applicant Directory') {
+      return language === 'tl' ? 'Direktoryo ng Aplikante at Negosyo' : 'Applicant & Business Directory';
+    }
+    if (tab === 'Admin Payments Treasury') {
+      return language === 'tl' ? 'Mga Bayarin at Opisyal na Resibo' : 'Payments & Official Receipts';
     }
     if (tab === 'Admin Profile') {
       return language === 'tl' ? 'Profile ng Admin' : 'Admin Profile';
+    }
+    if (tab === 'Citizen Profile') {
+      return language === 'tl' ? 'Profile ng Mamamayan' : 'User Profile';
     }
     if (tab === 'Public Services Portal' || tab === 'Landing Page') {
       return language === 'tl' ? 'Portal ng Serbisyong Publiko at Lisensya' : 'Public Services & Licensing Portal';
@@ -270,7 +285,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="bg-white dark:bg-[#080D1A] border-b border-slate-200 dark:border-slate-800/60 h-16 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30 shadow-xs transition-colors duration-200">
+      <header className="bg-white dark:bg-[#080D1A] border-b border-slate-200 dark:border-slate-800/60 h-16 shrink-0 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30 transition-colors duration-200">
         <div className="flex items-center space-x-2 sm:space-x-3">
           {/* Toggle Sidebar Button (On desktop, Admin uses the Mini Icon-Rail expand button instead) */}
           {!sidebarOpen && (
@@ -284,15 +299,10 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          <div>
-            <button 
-              onClick={() => onNavigateToTab?.(activeTab)}
-              className="text-left cursor-pointer group"
-            >
-              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-tight group-hover:text-blue-600 transition-colors">
-                {getDisplayTitle(activeTab)}
-              </h2>
-            </button>
+          <div className="select-none">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
+              {getDisplayTitle(activeTab)}
+            </h2>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 hidden sm:block">{t('portal_subtitle', 'GovServe Unified Business Permit Portal')}</p>
           </div>
         </div>
@@ -445,120 +455,33 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             </button>
 
-            {/* Profile Dropdown Menu */}
+            {/* Profile Dropdown Menu (Sleek 2-item Menu: User Profile + Log Out) */}
             {profileDropdownOpen && (
-              user?.role === 'admin' ? (
-                /* Minimalist Admin Dropdown (Matches Pic 2: User Profile + Log Out ONLY) */
-                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#0D1629] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-1.5 z-50 animate-fadeIn space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileDropdownOpen(false);
-                      onNavigateToTab?.('Admin Profile');
-                    }}
-                    className="w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-[#16233B] transition-colors cursor-pointer"
-                  >
-                    <User size={15} className="text-slate-400 dark:text-slate-400 shrink-0" />
-                    <span>User Profile</span>
-                  </button>
+              <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#0D1629] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-1.5 z-50 animate-fadeIn space-y-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileDropdownOpen(false);
+                    onNavigateToTab?.(user?.role === 'admin' ? 'Admin Profile' : 'Citizen Profile');
+                  }}
+                  className="w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-[#16233B] transition-colors cursor-pointer"
+                >
+                  <User size={15} className="text-slate-400 dark:text-slate-400 shrink-0" />
+                  <span>User Profile</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileDropdownOpen(false);
-                      logout();
-                    }}
-                    className="w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/25 hover:bg-rose-100 dark:hover:bg-rose-950/45 transition-colors cursor-pointer"
-                  >
-                    <LogOut size={15} className="shrink-0" />
-                    <span>Log Out</span>
-                  </button>
-                </div>
-              ) : (
-              <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 py-2 z-50 animate-fadeIn text-xs">
-                <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">{user?.name}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 font-mono">{user?.citizenId || 'ID: PH-847291'}</p>
-                  {user?.organization && (
-                    <div className="mt-1.5 flex items-center space-x-1 text-[11px] text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/50 px-2 py-0.5 rounded-md font-medium">
-                      <Building size={12} />
-                      <span className="truncate">{user.organization}</span>
-                    </div>
-                  )}
-                  {user?.role === 'user' && (
-                    <div className="mt-2 text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 px-2 py-1 rounded-lg flex items-center space-x-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-                      <span className="font-semibold">Verified Citizen Account</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Profile & Settings Links */}
-                <div className="p-2 border-b border-slate-100 dark:border-slate-800 space-y-1">
-                  <button
-                    onClick={() => {
-                      setProfileDropdownOpen(false);
-                      setEditName(user?.name || '');
-                      setEditPhone(user?.phone || '');
-                      setEditDept(user?.department || '');
-                      setShowProfileModal(true);
-                    }}
-                    className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors cursor-pointer"
-                  >
-                    <User size={15} className="text-blue-500" />
-                    <span>{t('my_profile', 'My Profile')}</span>
-                  </button>
-
-                  {/* History Records Button below My Profile */}
-                  <button
-                    onClick={() => {
-                      setShowHistoryModal(true);
-                      setProfileDropdownOpen(false);
-                      setHistoryBadgeDismissed(true);
-                      try {
-                        localStorage.setItem('govserve_history_badge_dismissed', 'true');
-                      } catch {}
-                    }}
-                    className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors cursor-pointer"
-                  >
-                    <History size={15} className="text-emerald-500" />
-                    <span>{language === 'tl' ? 'Kasaysayan at Talaan' : 'History Records'}</span>
-                    {!historyBadgeDismissed && (
-                      <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300">
-                        {applications.length > 0 ? applications.length : 8}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setShowSettingsModal(true);
-                      setProfileDropdownOpen(false);
-                    }}
-                    className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors cursor-pointer"
-                  >
-                    <Settings size={15} className="text-indigo-500" />
-                    <span>{t('account_settings', 'Account Settings')}</span>
-                  </button>
-
-                </div>
-
-                {/* Logout Action */}
-                <div className="pt-1 px-2">
-                  <button
-                    onClick={() => {
-                      setProfileDropdownOpen(false);
-                      logout();
-                    }}
-                    className="w-full flex items-center space-x-2 px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl transition-colors cursor-pointer"
-                  >
-                    <LogOut size={15} />
-                    <span>{t('sign_out_portal', 'Sign Out of Portal')}</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileDropdownOpen(false);
+                    logout();
+                  }}
+                  className="w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/25 hover:bg-rose-100 dark:hover:bg-rose-950/45 transition-colors cursor-pointer"
+                >
+                  <LogOut size={15} className="shrink-0" />
+                  <span>Log Out</span>
+                </button>
               </div>
-              )
             )}
           </div>
         </div>

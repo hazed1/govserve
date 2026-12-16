@@ -28,7 +28,6 @@ import {
   HelpCircle,
   Bell,
   SlidersHorizontal,
-  Home,
   Sun,
   Moon,
   ChevronDown,
@@ -50,6 +49,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageToggle } from './ui/LanguageToggle';
+import { CitizenProfileMenu } from './ui/CitizenProfileMenu';
 import { TabType, ApplicationItem } from '../types';
 
 export interface EPermitTrackerModuleProps {
@@ -863,95 +863,38 @@ Official Verification: Verified by GovServe Centralized E-Permit Tracker
       {/* ========================================================================= */}
       {/* 1. TOP HEADER BAR */}
       {/* ========================================================================= */}
-      <header className="sticky top-0 z-40 bg-white/90 dark:bg-[#0B1220]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10 shadow-xs px-4 sm:px-8 py-3.5 transition-colors">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          
-          {/* Left: Brand & Title */}
-          <div className="flex items-center space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-white p-0.5 shadow-md flex items-center justify-center overflow-hidden flex-shrink-0 border border-slate-200 dark:border-white/20">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#081022]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 transition-colors">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          {/* Left: Brand */}
+          <div className="flex items-center space-x-3 select-none">
+            <div className="w-9 h-9 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden flex-shrink-0 border border-slate-200 dark:border-white/20">
               <img src="/government-logo.png" alt="Government Logo" className="w-full h-full object-contain rounded-lg" />
             </div>
             <div>
-              <div className="flex items-center space-x-2">
-                <span className="font-black text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
-                  GOVSERVE
-                </span>
-              </div>
+              <span className="block font-extrabold text-sm sm:text-base tracking-wide text-slate-900 dark:text-white leading-tight">
+                GOVSERVE
+              </span>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight hidden sm:block">
+                Verification &amp; E-Permit Tracker
+              </p>
             </div>
           </div>
 
-          {/* Right: Quick Action Controls, Dark Mode & Profile */}
-          <div className="flex items-center space-x-3">
-            {/* Home Navigation Button */}
-            <button
-              onClick={() => onNavigateToDashboard ? onNavigateToDashboard() : (onNavigateToTab ? onNavigateToTab('Home') : setActiveView('select_category'))}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-blue-50 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900 shadow-xs"
-              title="Return to Home Portal"
-            >
-              <Home size={15} />
-              <span>Home</span>
-            </button>
-
+          {/* Right: Dark Mode & Profile */}
+          <div className="flex items-center space-x-2 sm:space-x-3">
             {/* Dark/Light Mode Toggle */}
             <button
+              type="button"
               onClick={toggleTheme}
-              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+              aria-label="Toggle theme"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
-              {theme === 'dark' ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} />}
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
 
             {/* Citizen Profile Dropdown */}
-            <div className="relative" ref={profileDropdownRef}>
-              <button
-                onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="flex items-center space-x-2.5 p-1.5 pl-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                  {user?.name ? user.name.charAt(0).toUpperCase() : 'C'}
-                </div>
-                <div className="text-left hidden sm:block pr-1">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white leading-tight truncate max-w-[130px]">
-                    {user?.name || 'User'}
-                  </p>
-                </div>
-                <ChevronDown size={14} className="text-slate-400" />
-              </button>
-
-              {profileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95">
-                  <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
-                    <p className="text-xs font-bold text-slate-900 dark:text-white">{user?.name || 'Citizen User'}</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{user?.email || 'citizen@govserve.ph'}</p>
-                  </div>
-                  <div className="py-1">
-                    <button 
-                      onClick={() => { setProfileDropdownOpen(false); setActiveView('my_applications'); }}
-                      className="w-full px-4 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center space-x-2"
-                    >
-                      <FolderOpen size={14} className="text-blue-500" />
-                      <span>My Applications ({categoryCounts.total})</span>
-                    </button>
-                    <button 
-                      onClick={() => { setProfileDropdownOpen(false); setActiveView('notifications'); }}
-                      className="w-full px-4 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center space-x-2"
-                    >
-                      <Bell size={14} className="text-amber-500" />
-                      <span>Notifications &amp; Alerts</span>
-                    </button>
-                  </div>
-                  <div className="border-t border-slate-100 dark:border-slate-800 pt-1">
-                    <button 
-                      onClick={() => { setProfileDropdownOpen(false); logout(); }}
-                      className="w-full px-4 py-2 text-left text-xs text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center space-x-2 font-semibold"
-                    >
-                      <LogOut size={14} />
-                      <span>Sign Out</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            <CitizenProfileMenu onOpenProfile={() => onNavigateToTab?.('Citizen Profile')} />
           </div>
         </div>
       </header>
@@ -959,7 +902,20 @@ Official Verification: Verified by GovServe Centralized E-Permit Tracker
       {/* ========================================================================= */}
       {/* 2. FULL-WIDTH HERO SECTION (CENTERED HERO LAYOUT) */}
       {/* ========================================================================= */}
-      <section className="w-full bg-transparent text-slate-900 dark:text-white pt-3 pb-1 px-4 sm:px-6 relative transition-colors">
+      <section className="w-full bg-transparent text-slate-900 dark:text-white pt-4 pb-1 px-4 sm:px-6 relative transition-colors">
+        {activeView === 'select_category' && (
+          <div className="max-w-4xl mx-auto mb-2 flex items-center">
+            <button
+              type="button"
+              onClick={() => (onNavigateToDashboard ? onNavigateToDashboard() : onNavigateToTab?.('Home'))}
+              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100/90 dark:bg-slate-800/70 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200/80 dark:border-slate-700/70 transition-colors cursor-pointer"
+              title="Back"
+            >
+              <ArrowLeft size={15} />
+              <span>Back</span>
+            </button>
+          </div>
+        )}
         <div className="max-w-2xl mx-auto relative z-10 text-center space-y-0.5">
           <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
             {activeView === 'track_application' && selectedCategory === 'business'

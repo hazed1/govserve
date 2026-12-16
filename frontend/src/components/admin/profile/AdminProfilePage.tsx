@@ -142,10 +142,10 @@ export const AdminProfilePage: React.FC<AdminProfilePageProps> = ({ onPhotoUpdat
     .toUpperCase();
 
   const capabilities = [
-    'Executive Dashboard & Permit Overview',
+    'Business Permits & Licensing Portal',
     'Building Permit & Construction Portal (17 QC-DBO Permits)',
-    'Smart Risk, Fraud Detection & Forensic Review',
-    'AI Audit Trail, Compliance Analytics & Policy Rules',
+    'Franchise & Transportation Portal',
+    'Barangay Clearance & Community Services Portal',
   ];
 
   return (

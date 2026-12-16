@@ -9,8 +9,7 @@ import {
   CheckCircle2,
   Clock,
   RefreshCw,
-  ShieldCheck,
-  Check
+  ShieldCheck
 } from 'lucide-react';
 import {
   useAuth,
@@ -25,38 +24,14 @@ import { UserRole } from '../../types';
 interface LoginPageProps {
   onNavigateToLanding?: () => void;
   initialRole?: UserRole;
-  initialMode?: 'signin' | 'signup';
 }
-
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
-];
-
-const CITIES = [
-  'Caloocan City',
-  'Quezon City',
-  'Manila',
-  'Makati City',
-  'Pasig City',
-  'Taguig City',
-  'Mandaluyong City',
-  'Marikina City',
-  'Valenzuela City',
-  'Malabon City',
-  'Navotas City',
-  'Others'
-];
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   onNavigateToLanding,
-  initialRole,
-  initialMode = 'signin'
+  initialRole
 }) => {
   const {
     login,
-    register,
-    checkEmailExists,
     verifyOTP,
     sendOTPEmail,
     isLoading
@@ -64,8 +39,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const { language, setLanguage } = useLanguage();
   const isTl = language === 'tl';
 
-  // View Modes: signin, otp, signup, forgot
-  const [authMode, setAuthMode] = useState<'signin' | 'otp' | 'signup' | 'forgot'>(initialMode);
+  // View Modes: signin, otp, forgot
+  const [authMode, setAuthMode] = useState<'signin' | 'otp' | 'forgot'>('signin');
 
   // Sign In Form State
   const [identifier, setIdentifier] = useState<string>('');
@@ -83,31 +58,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [isVerifyingOtp, setIsVerifyingOtp] = useState<boolean>(false);
   const [resendCooldown, setResendCooldown] = useState<number>(0);
   const [expirySeconds, setExpirySeconds] = useState<number>(300);
-  const [pendingRegData, setPendingRegData] = useState<any>(null);
   const [devOtpCode, setDevOtpCode] = useState<string | null>(null);
-
-  // Sign Up Form State
-  const [regFirstName, setRegFirstName] = useState<string>('');
-  const [regLastName, setRegLastName] = useState<string>('');
-  const [regMiddleName, setRegMiddleName] = useState<string>('');
-  const [regSuffix, setRegSuffix] = useState<string>('');
-  const [regBirthMonth, setRegBirthMonth] = useState<string>('');
-  const [regBirthDay, setRegBirthDay] = useState<string>('');
-  const [regBirthYear, setRegBirthYear] = useState<string>('');
-  const [regCity, setRegCity] = useState<string>('');
-  const [regCustomCity, setRegCustomCity] = useState<string>('');
-  const [regHouseNo, setRegHouseNo] = useState<string>('');
-  const [regStreet, setRegStreet] = useState<string>('');
-  const [regBarangay, setRegBarangay] = useState<string>('');
-  const [regWorking, setRegWorking] = useState<string>('no');
-  const [regOccupation, setRegOccupation] = useState<string>('');
-  const [regSex, setRegSex] = useState<string>('');
-  const [regPhone, setRegPhone] = useState<string>('');
-  const [regEmail, setRegEmail] = useState<string>('');
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const [regPassword, setRegPassword] = useState<string>('');
-  const [regConfirmPassword, setRegConfirmPassword] = useState<string>('');
-  const [showRegPassword, setShowRegPassword] = useState<boolean>(false);
 
   // Status & Error Messages
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -220,7 +171,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     return `${m}:${s}`;
   };
 
-  const switchMode = (mode: 'signin' | 'otp' | 'signup' | 'forgot') => {
+  const switchMode = (mode: 'signin' | 'otp' | 'forgot') => {
     setAuthMode(mode);
     setErrorMessage(null);
     setSuccessMessage(null);
@@ -273,7 +224,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           result.message ||
             (isTl
               ? 'Hindi nakarehistro ang account na ito o mali ang password.'
-              : 'Invalid email or password. Please try again or create a Citizen account.')
+              : 'Invalid email or password. Please try again.')
         );
         return;
       }
@@ -347,17 +298,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         return;
       }
 
-      if (pendingRegData) {
-        const regRes = await register(pendingRegData);
-        if (regRes.success) {
-          setSuccessMessage('Email verified & account registered! Welcome to GovServe.');
-        } else {
-          setErrorMessage(regRes.message || 'Registration failed after verification.');
-        }
-        setPendingRegData(null);
-      } else {
-        setSuccessMessage('Account verified successfully! Opening your dashboard...');
-      }
+      setSuccessMessage('Account verified successfully! Opening your dashboard...');
     } catch (err: any) {
       setErrorMessage(err?.message || 'Failed to verify OTP code.');
       setIsVerifyingOtp(false);
@@ -370,11 +311,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setErrorMessage(null);
     setSuccessMessage(null);
     try {
-      const res = await sendOTPEmail(
-        targetEmail,
-        targetName,
-        pendingRegData ? 'registration' : 'resend'
-      );
+      const res = await sendOTPEmail(targetEmail, targetName, 'resend');
       if (!res.success) {
         setErrorMessage(res.message || 'Failed to resend verification email.');
         if (res.cooldown) setResendCooldown(res.cooldown);
@@ -388,146 +325,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       }
     } catch (err: any) {
       setErrorMessage(err?.message || 'Failed to resend verification email.');
-    } finally {
-      setIsSendingOtp(false);
-    }
-  };
-
-  const handleEmailChange = (val: string) => {
-    setRegEmail(val);
-    if (emailError) setEmailError(null);
-  };
-
-  const handleEmailBlur = async () => {
-    const clean = regEmail.trim();
-    if (!clean) {
-      setEmailError(null);
-      return;
-    }
-    const exists = await checkEmailExists(clean);
-    if (exists) {
-      setEmailError(
-        isTl
-          ? 'Ang email address na ito ay nakarehistro na.'
-          : 'This email address is already registered. Please sign in instead.'
-      );
-    } else {
-      setEmailError(null);
-    }
-  };
-
-  const handleRegisterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-
-    if (!regFirstName.trim() || !regLastName.trim()) {
-      setErrorMessage('First name and Last name are required.');
-      return;
-    }
-    if (!regBirthMonth || !regBirthDay || !regBirthYear) {
-      setErrorMessage('Please provide your complete Birth Date.');
-      return;
-    }
-    const parsedDay = parseInt(regBirthDay, 10);
-    if (isNaN(parsedDay) || parsedDay < 1 || parsedDay > 31) {
-      setErrorMessage('Please provide a valid Day (1-31).');
-      return;
-    }
-    if (regBirthYear.length !== 4) {
-      setErrorMessage('Please provide a valid 4-digit Year (e.g. 1998).');
-      return;
-    }
-    if (!regCity || (regCity === 'Others' && !regCustomCity.trim())) {
-      setErrorMessage('Please select or specify your City.');
-      return;
-    }
-    if (!regStreet.trim() || !regBarangay.trim()) {
-      setErrorMessage('Street and Barangay are required.');
-      return;
-    }
-    if (!regSex) {
-      setErrorMessage('Please select your Sex.');
-      return;
-    }
-    if (!regPhone.trim() || regPhone.trim().length !== 11) {
-      setErrorMessage('Please provide a valid 11-digit Mobile Number.');
-      return;
-    }
-    if (!regEmail.trim()) {
-      setErrorMessage('Email Address is required.');
-      return;
-    }
-
-    const isAlreadyTaken = await checkEmailExists(regEmail.trim());
-    if (isAlreadyTaken) {
-      const msg = isTl
-        ? 'Ang email address na ito ay nakarehistro na.'
-        : 'This email address is already registered. Please sign in or use a different email.';
-      setErrorMessage(msg);
-      setEmailError(msg);
-      return;
-    }
-
-    const hasLower = /[a-z]/.test(regPassword);
-    const hasUpper = /[A-Z]/.test(regPassword);
-    const hasNumber = /[0-9]/.test(regPassword);
-    const hasMinLen = regPassword.length >= 8;
-    if (!hasLower || !hasUpper || !hasNumber || !hasMinLen) {
-      setErrorMessage(
-        'Password must include a lowercase letter, an uppercase letter, a number, and at least 8 characters.'
-      );
-      return;
-    }
-    if (regPassword !== regConfirmPassword) {
-      setErrorMessage('Confirm password does not match.');
-      return;
-    }
-
-    const finalCity = regCity === 'Others' ? regCustomCity.trim() : regCity;
-    const constructedFullName = `${regFirstName.trim()} ${
-      regMiddleName.trim() ? regMiddleName.trim() + ' ' : ''
-    }${regLastName.trim()}${regSuffix ? ' ' + regSuffix : ''}`.trim();
-    const constructedAddress = `${
-      regHouseNo.trim() ? regHouseNo.trim() + ' ' : ''
-    }${regStreet.trim()}, ${regBarangay.trim()}, ${finalCity}`.trim();
-    const constructedBirthDate = `${regBirthMonth} ${regBirthDay}, ${regBirthYear}`;
-
-    const regData = {
-      fullName: constructedFullName,
-      email: regEmail.trim(),
-      citizenId: `PH-CITIZEN-${Math.floor(10000 + Math.random() * 90000)}`,
-      phone: regPhone.trim(),
-      role: 'user' as UserRole,
-      password: regPassword,
-      firstName: regFirstName.trim(),
-      lastName: regLastName.trim(),
-      middleName: regMiddleName.trim(),
-      suffix: regSuffix,
-      birthDate: constructedBirthDate,
-      city: finalCity,
-      houseNo: regHouseNo.trim(),
-      street: regStreet.trim(),
-      barangay: regBarangay.trim(),
-      working: regWorking === 'yes',
-      occupation: regOccupation.trim(),
-      sex: regSex,
-      address: constructedAddress
-    };
-
-    setIsSendingOtp(true);
-    try {
-      const regResult = await register(regData);
-      if (regResult.success) {
-        setSuccessMessage(
-          isTl
-            ? 'Matagumpay ang pagpaparehistro! Papasok na sa portal...'
-            : 'Registration successful! Redirecting to portal...'
-        );
-      } else {
-        setErrorMessage(regResult.message || 'Registration failed. Please try again.');
-      }
-    } catch (err: any) {
-      setErrorMessage(err?.message || 'Registration failed. Please try again.');
     } finally {
       setIsSendingOtp(false);
     }
@@ -554,11 +351,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   const inputBaseCls =
     'w-full rounded-[8px] border border-[#d9dee7] bg-[#fbfcfe] px-3.5 py-2.5 text-[14px] text-[#1b2436] placeholder:text-[#94a3b8] transition-all focus:border-[#1870d5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#1870d5]/12';
-
-  const pwHasLower = /[a-z]/.test(regPassword);
-  const pwHasUpper = /[A-Z]/.test(regPassword);
-  const pwHasNum = /[0-9]/.test(regPassword);
-  const pwHasLen = regPassword.length >= 8;
 
   return (
     <div className="govserve-public-light govserve-civic-font min-h-dvh w-full bg-[#f9fafc] text-[#1b2436] antialiased lg:grid lg:grid-cols-2">
@@ -615,11 +407,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       {/* RIGHT PANEL: LIGHT FORM AREA + ELEVATED WHITE CARD                */}
       {/* ================================================================= */}
       <main className="flex min-h-[calc(100dvh-260px)] flex-col items-center justify-center bg-[#f9fafc] px-5 py-10 sm:px-8 lg:min-h-dvh">
-        <div
-          className={`w-full transition-all duration-300 ${
-            authMode === 'signup' ? 'max-w-[540px]' : 'max-w-[404px]'
-          }`}
-        >
+        <div className="w-full max-w-[404px] transition-all duration-300">
           {/* Top-Right Language Switcher Pill */}
           <div className="mb-3.5 flex justify-end">
             <div
@@ -794,18 +582,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     )}
                   </button>
                 </form>
-
-                {/* Subtle Registration Switch */}
-                <div className="mt-5 border-t border-[#eef2f7] pt-4 text-center text-[12.5px] text-[#61708a]">
-                  {isTl ? 'Wala pang Citizen account?' : "Don't have a Citizen account yet?"}{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchMode('signup')}
-                    className="font-semibold text-[#1870d5] hover:text-[#125bb0] hover:underline cursor-pointer"
-                  >
-                    {isTl ? 'Mag-rehistro' : 'Create an account'}
-                  </button>
-                </div>
               </div>
             )}
 
@@ -918,344 +694,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   >
                     <span>{isVerifyingOtp ? 'Verifying...' : 'Verify & Continue'}</span>
                     <ArrowRight className="h-4 w-4" />
-                  </button>
-                </form>
-              </div>
-            )}
-
-            {/* ----------------------------------------------------------- */}
-            {/* MODE 4: CITIZEN ACCOUNT REGISTRATION                        */}
-            {/* ----------------------------------------------------------- */}
-            {authMode === 'signup' && (
-              <div>
-                <h2 className="text-[26px] font-extrabold leading-tight tracking-[-0.025em] text-[#0f2c58]">
-                  {isTl ? 'Gumawa ng Citizen Account' : 'Create a Citizen account'}
-                </h2>
-                <p className="mt-1.5 text-[13px] leading-[1.55] text-[#61708a]">
-                  {isTl
-                    ? 'Mag-rehistro upang makapag-apply at masubaybayan ang iyong mga Business, Building, at Transport permits.'
-                    : 'Register to file and track Business, Building, Franchise, and Barangay permits online.'}
-                </p>
-
-                <form onSubmit={handleRegisterSubmit} className="mt-5 space-y-3.5">
-                  {/* Name Row */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        First Name *
-                      </label>
-                      <input
-                        type="text"
-                        value={regFirstName}
-                        onChange={(e) => setRegFirstName(e.target.value)}
-                        placeholder="Juan"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Last Name *
-                      </label>
-                      <input
-                        type="text"
-                        value={regLastName}
-                        onChange={(e) => setRegLastName(e.target.value)}
-                        placeholder="Dela Cruz"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Middle Name & Suffix */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Middle Name
-                      </label>
-                      <input
-                        type="text"
-                        value={regMiddleName}
-                        onChange={(e) => setRegMiddleName(e.target.value)}
-                        placeholder="Optional"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Suffix
-                      </label>
-                      <input
-                        type="text"
-                        value={regSuffix}
-                        onChange={(e) => setRegSuffix(e.target.value)}
-                        placeholder="Jr., Sr., III"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Birth Date */}
-                  <div>
-                    <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                      Birth Date *
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      <select
-                        value={regBirthMonth}
-                        onChange={(e) => setRegBirthMonth(e.target.value)}
-                        className={inputBaseCls}
-                      >
-                        <option value="">Month</option>
-                        {MONTHS.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={2}
-                        value={regBirthDay}
-                        onChange={(e) => setRegBirthDay(e.target.value.replace(/[^0-9]/g, ''))}
-                        placeholder="Day"
-                        className={inputBaseCls}
-                      />
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={4}
-                        value={regBirthYear}
-                        onChange={(e) => setRegBirthYear(e.target.value.replace(/[^0-9]/g, ''))}
-                        placeholder="Year"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Sex & Mobile */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Sex *
-                      </label>
-                      <select
-                        value={regSex}
-                        onChange={(e) => setRegSex(e.target.value)}
-                        className={inputBaseCls}
-                      >
-                        <option value="">Select Sex</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Mobile Number (11 digits) *
-                      </label>
-                      <input
-                        type="tel"
-                        maxLength={11}
-                        value={regPhone}
-                        onChange={(e) => setRegPhone(e.target.value.replace(/[^0-9]/g, ''))}
-                        placeholder="09171234567"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Address */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        City / Municipality *
-                      </label>
-                      <select
-                        value={regCity}
-                        onChange={(e) => setRegCity(e.target.value)}
-                        className={inputBaseCls}
-                      >
-                        <option value="">Select City</option>
-                        {CITIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Barangay *
-                      </label>
-                      <input
-                        type="text"
-                        value={regBarangay}
-                        onChange={(e) => setRegBarangay(e.target.value)}
-                        placeholder="Barangay"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                  </div>
-
-                  {regCity === 'Others' && (
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Specify City *
-                      </label>
-                      <input
-                        type="text"
-                        value={regCustomCity}
-                        onChange={(e) => setRegCustomCity(e.target.value)}
-                        placeholder="Enter city / municipality"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        House No.
-                      </label>
-                      <input
-                        type="text"
-                        value={regHouseNo}
-                        onChange={(e) => setRegHouseNo(e.target.value)}
-                        placeholder="Unit / Blk"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Street *
-                      </label>
-                      <input
-                        type="text"
-                        value={regStreet}
-                        onChange={(e) => setRegStreet(e.target.value)}
-                        placeholder="Street Name"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Working Status */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Currently Employed / Business Owner?
-                      </label>
-                      <select
-                        value={regWorking}
-                        onChange={(e) => setRegWorking(e.target.value)}
-                        className={inputBaseCls}
-                      >
-                        <option value="no">No</option>
-                        <option value="yes">Yes</option>
-                      </select>
-                    </div>
-                    {regWorking === 'yes' && (
-                      <div>
-                        <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                          Occupation / Business
-                        </label>
-                        <input
-                          type="text"
-                          value={regOccupation}
-                          onChange={(e) => setRegOccupation(e.target.value)}
-                          placeholder="e.g. Retail Owner"
-                          className={inputBaseCls}
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Email */}
-                  <div>
-                    <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      value={regEmail}
-                      onChange={(e) => handleEmailChange(e.target.value)}
-                      onBlur={handleEmailBlur}
-                      placeholder="name@example.com"
-                      className={`${inputBaseCls} ${emailError ? 'border-rose-400' : ''}`}
-                    />
-                    {emailError && (
-                      <p className="mt-1 text-[11.5px] font-medium text-rose-600">{emailError}</p>
-                    )}
-                  </div>
-
-                  {/* Password & Confirm */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Password *
-                      </label>
-                      <div className="relative">
-                        <input
-                          type={showRegPassword ? 'text' : 'password'}
-                          value={regPassword}
-                          onChange={(e) => setRegPassword(e.target.value)}
-                          placeholder="••••••••"
-                          className={`${inputBaseCls} pr-9`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowRegPassword((p) => !p)}
-                          className="absolute inset-y-0 right-2.5 flex items-center text-[#61708a] cursor-pointer"
-                        >
-                          {showRegPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[12px] font-semibold text-[#1b2436]">
-                        Confirm Password *
-                      </label>
-                      <input
-                        type={showRegPassword ? 'text' : 'password'}
-                        value={regConfirmPassword}
-                        onChange={(e) => setRegConfirmPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className={inputBaseCls}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Compact Password Rules */}
-                  <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-[#eef2f7] bg-[#f8fafc] px-3 py-2 text-[11px]">
-                    <span className={`inline-flex items-center gap-1 ${pwHasLen ? 'text-emerald-700 font-semibold' : 'text-[#61708a]'}`}>
-                      <Check className="h-3 w-3" /> 8+ characters
-                    </span>
-                    <span className={`inline-flex items-center gap-1 ${pwHasUpper ? 'text-emerald-700 font-semibold' : 'text-[#61708a]'}`}>
-                      <Check className="h-3 w-3" /> Uppercase letter
-                    </span>
-                    <span className={`inline-flex items-center gap-1 ${pwHasLower ? 'text-emerald-700 font-semibold' : 'text-[#61708a]'}`}>
-                      <Check className="h-3 w-3" /> Lowercase letter
-                    </span>
-                    <span className={`inline-flex items-center gap-1 ${pwHasNum ? 'text-emerald-700 font-semibold' : 'text-[#61708a]'}`}>
-                      <Check className="h-3 w-3" /> Number (0-9)
-                    </span>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSendingOtp || isLoading}
-                    className="group mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#1870d5] px-5 py-3 text-[14.5px] font-bold text-white shadow-[0_8px_20px_rgba(24,112,213,0.28)] transition-all hover:bg-[#125bb0] disabled:opacity-60 cursor-pointer"
-                  >
-                    <span>
-                      {isSendingOtp
-                        ? isTl
-                          ? 'Inirerehistro...'
-                          : 'Creating account...'
-                        : isTl
-                          ? 'Gumawa ng Account'
-                          : 'Create Account'}
-                    </span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </button>
                 </form>
               </div>
